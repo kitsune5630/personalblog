@@ -1,0 +1,69 @@
+from django.shortcuts import render
+from django.core.paginator import Paginator
+from django.contrib.auth.models import User
+from core.models import PostsModel
+from pathlib import Path
+import json
+from core.forms import SearchForm
+
+def home(request):
+    """
+    Поведение при запроса начальной (главной) страницы
+    На данный момент заглушка (пустая)
+    """
+    context = {
+        "count_users": User.objects.count(),
+        "count_posts": PostsModel.objects.count(),
+    }
+    return render(request, "home.html", context=context)
+
+def posts(request):
+    """
+    Страница со всеми имеющимися постами
+    """
+    posts_list = PostsModel.objects.all().order_by('-created_at')
+    paginator = Paginator(posts_list, 5)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    context = { "posts": page_obj }
+    return render(request, "pages/posts.html", context=context)
+
+def all_users(request):
+    """
+    Страница со всеми юзерами без админов
+    """
+    all_users_list = User.objects.filter(is_superuser=False).order_by('username')
+    paginator = Paginator(all_users_list, 5)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    context = {"users": page_obj}
+    return render(request, "pages/all_users.html", context=context)
+
+def search(request):
+    search_form = SearchForm(request.GET or None)
+    results = PostsModel.objects.none()
+    if search_form.is_valid():
+        title = search_form.cleaned_data.get('title')
+        author = search_form.cleaned_data.get('author')
+        tag = search_form.cleaned_data.get('tag')
+        if title or tag or author:
+            results = PostsModel.objects.all()
+            if title:
+                results = results.filter(title__icontains=title)
+            if tag:
+                results = results.filter(tags=tag)
+            if author:
+                results = results.filter(author__username=author)
+    context = {
+        "search_form": search_form,
+        "results": results.distinct()
+    }
+    return render(request, 'pages/search.html', context)
+
+def about(request):
+    """
+    Поведение запроса страницы "Информация" / "Обо мне" (название пока первое)
+    """
+    with open((Path(__file__).parent.parent) / 'static/json/about.json', 'r', encoding="UTF-8") as f:
+        context = json.load(f)
+    return render(request, "pages/about.html", context=context)
