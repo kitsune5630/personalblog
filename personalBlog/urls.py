@@ -47,7 +47,7 @@ urlpatterns = [
     # path("profile/<int:pk>/", views.profile_user, name="profile_user"),
     path("profile/edit/", views.profile_edit, name="profile_edit"),
     path("profile/<slug:slug>/", views.profile_user, name="profile_user"),
-
+    path("users/", views.all_users, name="all_users"),
     # поиск
     path("search/", views.search, name="post_search"),
 

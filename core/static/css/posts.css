@@ -10,3 +10,20 @@
     font-size: 0.9rem;
     margin: 0 0 10px;
 }
+
+.pagination {
+    margin-top: 20px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    font-size: 1rem;
+}
+
+.pagination a {
+    color: #0066cc;
+    text-decoration: none;
+}
+
+.pagination a:hover {
+    text-decoration: underline;
+}

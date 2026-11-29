@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Посты{% endblock title %}
+
+{% block extra_css %}
+{% load static %}
+    <link rel="stylesheet" href="{% static 'css/all_users.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+
+<h1>Все пользователи:</h1>
+<div class="user-list">
+    {% for user in users %}
+
+    <div class="user-preview">
+        <span class="user-meta">Пользователь: </span><br>
+        <a href="{% url 'profile_user' slug=user.profile.slug %}" class="user-link">
+            {{ user.username}}
+        </a>
+    </div>
+    {% empty %}
+        <p>Пусто и груcтно</p>
+    {% endfor %}
+</div>
+
+<div class="pagination">
+    {% if users.has_previous %}
+        <a href="?page={{ users.previous_page_number }}">Назад</a>
+    {% endif %}
+
+    <span>Страница {{ users.number }} из {{ users.paginator.num_pages }}</span>
+
+    {% if users.has_next %}
+        <a href="?page={{ users.next_page_number }}">Вперед</a>
+    {% endif %}
+</div>
+
+{% endblock content %}
+

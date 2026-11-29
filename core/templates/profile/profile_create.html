@@ -16,11 +16,9 @@
     <table>
         {% for field in profile_form %}
             {% if field %}
-            <tr>
-                <td>
-                    {% include "includes/form_template.html" with field=field %}
-                </td>
-            </tr>
+            <tr><td>
+                {% include "includes/form_template.html" with field=field %}
+            </td></tr>
             {% endif %}
         {% endfor %}
     </table>
