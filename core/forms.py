@@ -19,7 +19,7 @@ class CustomUserCreationform(UserCreationForm):
         label="Пароль", widget=forms.PasswordInput,
     )
     password2 = forms.CharField(
-        label="Пароль подтвердить", widget=forms.PasswordInput,
+        label="Подтвердите пароль", widget=forms.PasswordInput,
     )
     class Meta:
         model = User
