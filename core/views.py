@@ -40,7 +40,7 @@ def search(request):
         "search_form": search_form,
         "results": results.distinct()
     }
-    return render(request, 'search.html', context)
+    return render(request, 'search/search.html', context)
 
 def profile_edit(request):
     """
@@ -68,7 +68,7 @@ def profile_edit(request):
             'about_self': profile.about_self,
         }
         profile_form = ProfileCreationForm(initial=initial_data)
-    return render(request, "profile_create.html", {"profile_form": profile_form})
+    return render(request, "profile/profile_create.html", {"profile_form": profile_form})
 
 def profile_user(request, slug):
     """
@@ -80,7 +80,7 @@ def profile_user(request, slug):
     context = {
         "user": user, "profile": profile, "posts": posts
     }
-    return render(request, "profile_user.html", context=context)
+    return render(request, "profile/profile_user.html", context=context)
 
 def posts(request):
     """
@@ -91,7 +91,7 @@ def posts(request):
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
     context = { "posts": page_obj }
-    return render(request, "posts.html", context=context)
+    return render(request, "posts/posts.html", context=context)
 
 def post_detail(request, slug):
     """
@@ -112,9 +112,9 @@ def post_detail(request, slug):
     context = {
         "post": post, "comments": comments, "comment_form":comment_form
     }
-    return render(request, "post_detail.html", context=context)
+    return render(request, "posts/post_detail.html", context=context)
 
-    #return render(request, "post_detail.html", {"post": post})
+    #return render(request, "posts/post_detail.html", {"post": post})
 
 def post_edit(request, slug):
     """
@@ -143,7 +143,7 @@ def post_edit(request, slug):
             'tags_input': " ".join([tag.name for tag in post.tags.all()])
         }
         post_editform = PostCreationForm(initial=initial_data)
-    return render(request, "post_edit.html", {"post_editform": post_editform})
+    return render(request, "posts/post_edit.html", {"post_editform": post_editform})
 
 def post_create(request):
     """
@@ -169,13 +169,13 @@ def post_create(request):
     else:
         post_createform = PostCreationForm()
     context = {"form": post_createform }
-    return render(request, "post_create.html", context=context)
+    return render(request, "posts/post_create.html", context=context)
 
 def success_post_create(request):
     """
     Успешное создание поста
     """
-    return render(request, "success_post_create.html")
+    return render(request, "posts/success_post_create.html")
 
 def registration(request):
     """
@@ -191,7 +191,7 @@ def registration(request):
     else:
         user_registrationform = CustomUserCreationform()
     context = {"form": user_registrationform}
-    return render(request, "registration.html", context=context)
+    return render(request, "registration/registration.html", context=context)
 
 def login_view(request):
     form = CustomAuthenticationForm(data=request.POST or None)
@@ -217,7 +217,7 @@ def success_login(request):
     """
     Вывод страницы при успешном входе
     """
-    return render(request, "success_login.html")
+    return render(request, "registration/success_login.html")
 
 def about(request):
     """
@@ -225,4 +225,4 @@ def about(request):
     """
     with open((Path(__file__).parent) / 'static/json/about.json', 'r', encoding="UTF-8") as f:
         context = json.load(f)
-    return render(request, "about.html", context=context)
+    return render(request, "about/about.html", context=context)
