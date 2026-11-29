@@ -1,0 +1,47 @@
+.user-list {
+    width: 100%;
+    margin-bottom: 30px; 
+}
+
+
+.user-preview {
+    border-bottom: 1px solid #ddd; 
+    padding: 15px 0;               
+}
+
+
+.user-meta {
+    color: #777;
+    font-size: 0.9rem;
+    display: block;      
+    margin-bottom: 5px;  
+}
+
+.user-link {       
+    color: #0066cc !important;
+    font-size: 1.1rem;
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.user-link:hover {
+    color: #0066cc;      
+    text-decoration: underline;
+}
+
+.pagination {
+    margin-top: 20px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    font-size: 1rem;
+}
+
+.pagination a {
+    color: #0066cc;
+    text-decoration: none;
+}
+
+.pagination a:hover {
+    text-decoration: underline;
+}
