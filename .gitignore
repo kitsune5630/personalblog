@@ -6,3 +6,8 @@ node_modules/
 *.py[cod]
 venv_314
 venv_315
+sqlite3.exe
+db.sqlite3
+node_modules/
+.env
+staticfiles/
