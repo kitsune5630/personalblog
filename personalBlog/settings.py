@@ -54,6 +54,12 @@ MIDDLEWARE = [
     
 ]
 
+# LOGGING = {
+#     'version': 1,
+#     'handlers': {'console': {'class': 'logging.StreamHandler'}},
+#     'loggers': {'django.db.backends': {'handlers': ['console'], 'level': 'DEBUG'}},
+# }
+
 ROOT_URLCONF = 'personalBlog.urls'
 
 TEMPLATES = [
