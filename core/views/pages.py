@@ -5,6 +5,7 @@ from core.models import PostsModel
 from pathlib import Path
 import json
 from core.forms import SearchForm
+from django.db.models import Q
 
 def home(request):
     """
@@ -42,21 +43,24 @@ def all_users(request):
 def search(request):
     search_form = SearchForm(request.GET or None)
     results = PostsModel.objects.none()
+    is_search = bool(request.GET)
     if search_form.is_valid():
-        title = search_form.cleaned_data.get('title')
-        author = search_form.cleaned_data.get('author')
+        title = search_form.cleaned_data.get('title', '').strip()
+        author = search_form.cleaned_data.get('author', '').strip()
         tag = search_form.cleaned_data.get('tag')
         if title or tag or author:
             results = PostsModel.objects.all()
             if title:
                 results = results.filter(title__icontains=title)
             if tag:
-                results = results.filter(tags=tag)
+                results = results.filter(tags=tag).distinct()
             if author:
-                results = results.filter(author__username=author)
+                results = results.filter(Q(author__username=author))
     context = {
         "search_form": search_form,
-        "results": results.distinct()
+        "results": results,
+        "is_search": is_search,
+        "count_posts": results.count()
     }
     return render(request, 'pages/search.html', context)
 

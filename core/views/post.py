@@ -3,13 +3,25 @@ from core.forms import PostCreationForm, CommentForm
 from core.models import PostsModel, TagsModel
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
+from django.http import HttpResponseForbidden
+
 
 def post_detail(request, slug):
     """
     Детали поста
     """
-    post = get_object_or_404(PostsModel, slug=slug)
-    comments = post.comments.all().order_by('created_at')
+    # post = get_object_or_404(PostsModel, slug=slug)
+    post = get_object_or_404(
+        PostsModel.objects
+            .select_related("author", "author__profile")
+            .prefetch_related("tags"),
+        slug=slug
+    )
+    comments = (
+        post.comments
+            .select_related("author")
+            .order_by('created_at')
+    )
     if request.method == "POST":
         comment_form = CommentForm(request.POST)
         if comment_form.is_valid():
@@ -32,6 +44,10 @@ def post_edit(request, slug):
     Редактирование поста
     """
     post = get_object_or_404(PostsModel, slug=slug)
+
+    if post.author != request.user:
+        return HttpResponseForbidden("Нет прав на редактирование")
+    # AnonymousUser
     if request.method == "POST":
         post_editform = PostCreationForm(request.POST)
         if post_editform.is_valid():
