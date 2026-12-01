@@ -108,11 +108,7 @@ class ProfileModel(models.Model):
             author_name = "Anon (deleted)"
         return f'Профиль {author_name}, id = {self.user.id}'
 
-# автосоздание пустого профиля
-@receiver(post_save, sender=User)
-def create_user_profile(sender, instance, created, **kwargs):
-    if created:
-        ProfileModel.objects.create(user=instance)
+
 
 # class CustomUserModel(AbstractUser):
 #     slug = models.SlugField(max_length=100, unique=True, blank=True)

@@ -68,6 +68,9 @@ class PostCreationForm(forms.Form):
         fields = ['title', 'text'] 
 
 class ProfileCreationForm(forms.Form):
+    """
+    форма профиля
+    """
     phone_number = forms.CharField(
         max_length=20, label="Номер телефона",
         help_text="Введите номер телефона", required=False,
@@ -85,6 +88,9 @@ class ProfileCreationForm(forms.Form):
     )
 
 class CommentForm(forms.ModelForm):
+    """
+    форма для комментов (использование нового родителя)
+    """
     class Meta:
         model = CommentModel
         fields = ['text']
@@ -94,12 +100,16 @@ class CommentForm(forms.ModelForm):
         labels = {'text': 'комментарий'}
 
 class SearchForm(forms.Form):
+    """
+    Форма для поисковика
+    """
     title = forms.CharField(required=False, label="Заголовок")
     author = forms.CharField(required=False, label="Автор")
-    tag = forms.ModelChoiceField(
+    tag = forms.ModelMultipleChoiceField(
         queryset=TagsModel.objects.all(),
-        required=False, empty_label="ALL tags",
-        label="Теги"
+        required=False,
+        label="Теги",
+        widget=forms.SelectMultiple
     )
     # ModelMultipleChoiceField()
     # ModelChoiceField (empty_label="ALL tags",)

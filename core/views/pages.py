@@ -22,7 +22,11 @@ def posts(request):
     """
     Страница со всеми имеющимися постами
     """
-    posts_list = PostsModel.objects.all().order_by('-created_at')
+    posts_list = (
+        PostsModel.objects
+            .select_related("author", "author__profile")
+            .order_by('-created_at')
+    )
     paginator = Paginator(posts_list, 5)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
@@ -33,7 +37,12 @@ def all_users(request):
     """
     Страница со всеми юзерами без админов
     """
-    all_users_list = User.objects.filter(is_superuser=False).order_by('username')
+    all_users_list = (
+        User.objects
+            .filter(is_superuser=False)
+            .select_related("profile")
+            .order_by('username')
+    )
     paginator = Paginator(all_users_list, 5)
     page_number = request.GET.get('page')
     page_obj = paginator.get_page(page_number)
@@ -41,6 +50,9 @@ def all_users(request):
     return render(request, "pages/all_users.html", context=context)
 
 def search(request):
+    """
+    поиск по одному или несколько тегов
+    """
     search_form = SearchForm(request.GET or None)
     results = PostsModel.objects.none()
     is_search = bool(request.GET)
@@ -49,11 +61,16 @@ def search(request):
         author = search_form.cleaned_data.get('author', '').strip()
         tag = search_form.cleaned_data.get('tag')
         if title or tag or author:
-            results = PostsModel.objects.all()
+            results = (
+                PostsModel.objects
+                    .select_related("author", "author__profile")
+                    .prefetch_related("tags")
+            )
             if title:
                 results = results.filter(title__icontains=title)
             if tag:
-                results = results.filter(tags=tag).distinct()
+                results = results.filter(tags__in=tag).distinct()
+                # results = results.filter(tags=tag).distinct()
             if author:
                 results = results.filter(Q(author__username=author))
     context = {
