@@ -51,6 +51,13 @@ class PostsModel(models.Model):
         return f'Пост {self.id} от {author_name}'
 
 class CommentModel(models.Model):
+    """
+    Модель комментов
+    author - автора, post - сам пост по ФК, 
+    text - просто текст, created_at - дата создания
+    __str__:
+        показ в админке
+    """
     author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="comments")
     post = models.ForeignKey(PostsModel, on_delete=models.CASCADE, null=True, related_name="comments")
     text = models.CharField(max_length=1000, blank=False)

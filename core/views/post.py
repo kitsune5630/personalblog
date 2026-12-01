@@ -4,25 +4,34 @@ from core.models import PostsModel, TagsModel
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponseForbidden
+from django.contrib.auth.decorators import login_required
 
+# альтернатива для #if not request.user...
+# @login_required
+# def post_comment(request, slug):
+#     ...
 
 def post_detail(request, slug):
     """
     Детали поста
     """
     # post = get_object_or_404(PostsModel, slug=slug)
+
     post = get_object_or_404(
         PostsModel.objects
             .select_related("author", "author__profile")
             .prefetch_related("tags"),
         slug=slug
     )
+
     comments = (
         post.comments
             .select_related("author")
             .order_by('created_at')
     )
     if request.method == "POST":
+        if not request.user.is_authenticated:
+            return HttpResponseForbidden("Войдите, чтобы написать комментарий")
         comment_form = CommentForm(request.POST)
         if comment_form.is_valid():
             comment = comment_form.save(commit=False)
@@ -39,10 +48,12 @@ def post_detail(request, slug):
 
     #return render(request, "posts/post_detail.html", {"post": post})
 
+@login_required
 def post_edit(request, slug):
     """
     Редактирование поста
     """
+    
     post = get_object_or_404(PostsModel, slug=slug)
 
     if post.author != request.user:
@@ -72,6 +83,7 @@ def post_edit(request, slug):
         post_editform = PostCreationForm(initial=initial_data)
     return render(request, "posts/post_edit.html", {"post_editform": post_editform})
 
+@login_required
 def post_create(request):
     """
     Создание поста

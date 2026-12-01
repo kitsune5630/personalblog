@@ -1,9 +1,9 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from core.forms import ProfileCreationForm
 from core.models import PostsModel, ProfileModel
-
+from django.contrib.auth.decorators import login_required
 # Create your views here.
-
+@login_required
 def profile_edit(request):
     """
     Создание профиля пользователя
@@ -37,10 +37,10 @@ def profile_user(request, slug):
     Профиль пользователя
     """
     profile = get_object_or_404(ProfileModel, slug=slug)
-    user = profile.user
-    posts = PostsModel.objects.filter(author_id=user.id)
+    profile_user = profile.user
+    posts = PostsModel.objects.filter(author_id=profile_user.id)
     context = {
-        "user": user, "profile": profile, "posts": posts
+        "profile_user": profile_user, "profile": profile, "posts": posts
     }
     return render(request, "profile/profile_user.html", context=context)
 

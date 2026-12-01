@@ -102,3 +102,4 @@ class SearchForm(forms.Form):
         label="Теги"
     )
     # ModelMultipleChoiceField()
+    # ModelChoiceField (empty_label="ALL tags",)

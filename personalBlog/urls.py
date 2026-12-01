@@ -17,6 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from core import views
+from django.shortcuts import render
 
 admin.site.has_permission = lambda request: request.user.is_active and request.user.is_superuser
 
@@ -54,3 +55,8 @@ urlpatterns = [
     # обо мне
     path("about/", views.about, name='about'),
 ]
+
+def custom_404(request, exception):
+    return render(request, "errors/404.html", {"path": request.path}, status=404)
+
+handler404 = custom_404
