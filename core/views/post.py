@@ -3,7 +3,7 @@ from core.forms import PostCreationForm, CommentForm
 from core.models import PostsModel, TagsModel
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponseForbidden
+from django.core.exceptions import PermissionDenied
 from django.contrib.auth.decorators import login_required
 
 # альтернатива для #if not request.user...
@@ -59,12 +59,16 @@ def post_edit(request, slug):
     post = get_object_or_404(PostsModel, slug=slug)
 
     if post.author != request.user:
-        return HttpResponseForbidden("Нет прав на редактирование")
+        raise PermissionDenied("Нет прав на редактирование")
+        # or Http404
     # AnonymousUser
     if request.method == "POST":
         post_editform = PostCreationForm(request.POST)
         if post_editform.is_valid():
             post.tags.clear()
+            # test later \|/
+            # tags = [TagsModel.objects.get_or_create(name=n)[0] for n in tag_names]
+            # post.tags.set(tags)
             post.title = post_editform.cleaned_data["title"].strip()
             post.text = post_editform.cleaned_data["text"].strip()
             post.changed_at = timezone.now()

@@ -1,0 +1,13 @@
+<div class="pagination">
+    {% if object.has_previous %}
+        <a href="{% querystring page=object.previous_page_number %}">назад</a>
+    {% endif %}
+
+    <span>Страница {{ object.number }} из {{ object.paginator.num_pages }}</span>
+
+    {% if object.has_next %}
+        
+        <a href="{% querystring page=object.next_page_number %}">назад</a>
+
+    {% endif %}
+</div>

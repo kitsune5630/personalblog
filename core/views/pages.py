@@ -6,6 +6,7 @@ from pathlib import Path
 import json
 from core.forms import SearchForm
 from django.db.models import Q
+from django.conf import settings
 
 def home(request):
     """
@@ -69,13 +70,18 @@ def search(request):
             if title:
                 results = results.filter(title__icontains=title)
             if tag:
-                results = results.filter(tags__in=tag).distinct()
+                for t in tag:
+                    results = results.filter(tags=t)
+                results = results.distinct()
                 # results = results.filter(tags=tag).distinct()
             if author:
                 results = results.filter(Q(author__username=author))
+    paginator = Paginator(results, 5)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
     context = {
         "search_form": search_form,
-        "results": results,
+        "results": page_obj,
         "is_search": is_search,
         "count_posts": results.count()
     }
@@ -85,6 +91,10 @@ def about(request):
     """
     Поведение запроса страницы "Информация" / "Обо мне" (название пока первое)
     """
-    with open((Path(__file__).parent.parent) / 'static/json/about.json', 'r', encoding="UTF-8") as f:
-        context = json.load(f)
+    try:
+        # with open((Path(__file__).parent.parent) / 'static/json/about.json', 'r', encoding="UTF-8") as f:
+        with open(settings.BASE_DIR / "core" / "static" / "json" / "about.json") as f:
+            context = json.load(f)
+    except FileNotFoundError:
+        context = {}
     return render(request, "pages/about.html", context=context)

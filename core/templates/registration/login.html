@@ -4,6 +4,8 @@
 
 {% block content %}
 
+{# {% include 'includes/non_field_errors.html' %} #}
+
 {% if form.errors %}
     <p>Your username and password didn't match. Удачи.</p>
 {% endif %}

@@ -18,7 +18,7 @@
     {% endfor %}
 </p>
 
-{% if post.author.username == request.user.username %}
+{% if post.author == request.user %}
     <a href="{% url 'post_edit' slug=post.slug %}">Редактировать</a>
 {% endif %}
 

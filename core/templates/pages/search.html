@@ -34,5 +34,6 @@
     {% else %}
     <p>Ничего не найдено</p>
     {% endif %}
+{% include 'includes/paginator.html' with object=results %}
 {% endif %}
 {% endblock content %}

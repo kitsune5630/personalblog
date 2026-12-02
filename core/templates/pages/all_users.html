@@ -24,17 +24,6 @@
     {% endfor %}
 </div>
 
-<div class="pagination">
-    {% if users.has_previous %}
-        <a href="?page={{ users.previous_page_number }}">Назад</a>
-    {% endif %}
-
-    <span>Страница {{ users.number }} из {{ users.paginator.num_pages }}</span>
-
-    {% if users.has_next %}
-        <a href="?page={{ users.next_page_number }}">Вперед</a>
-    {% endif %}
-</div>
-
+{% include 'includes/paginator.html' with object=users %}
 {% endblock content %}
 
