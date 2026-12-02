@@ -14,6 +14,10 @@
 {% else %}
     <form method="POST" action="{% url 'login' %}">
     {% csrf_token %}
+
+    {% if next %}
+        <input type="hidden" name="next" value="{{ next }}">
+    {% endif %}
     <table>
         {% for field in form %}
         <tr>

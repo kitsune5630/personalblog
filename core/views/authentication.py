@@ -1,6 +1,8 @@
 from core.forms import CustomAuthenticationForm, CustomUserCreationform
 from django.contrib.auth import authenticate, login
 from django.shortcuts import render, redirect, get_object_or_404
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.conf import settings
 
 def registration(request):
     """
@@ -20,6 +22,8 @@ def registration(request):
 
 def login_view(request):
     form = CustomAuthenticationForm(data=request.POST or None)
+    next_url = request.POST.get("next") or request.GET.get("next") or ""
+
     if request.method == "POST":
         if form.is_valid():
             username = form.cleaned_data["username"].strip()
@@ -27,16 +31,23 @@ def login_view(request):
             user = authenticate(username=username, password=password)
             if user is not None:
                 login(request, user)
-                return redirect("success_login")
-    return render(request, "registration/login.html", {'form': form})
+
+                if next_url and url_has_allowed_host_and_scheme(
+                    url=next_url,
+                    allowed_hosts={request.get_host()},
+                    require_https=request.is_secure()
+                ):
+                    return redirect(next_url)
+                return redirect(settings.LOGIN_REDIRECT_URL)
+    return render(request, "registration/login.html", {'form': form, 'next': next_url})
 
 
 # class MyLoginView(LoginView):
-    """
-    Кастом логин вьюха
-    """
-    template_name = 'registration/login.html'
-    authentication_form = CustomAuthenticationForm 
+#     """
+#     Кастом логин вьюха
+#     """
+#     template_name = 'registration/login.html'
+#     authentication_form = CustomAuthenticationForm 
 
 def success_login(request):
     """
