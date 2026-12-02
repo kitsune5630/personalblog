@@ -26,6 +26,10 @@ urlpatterns = [
     path("", views.home, name='home'),
 
     # логин + успех
+    # позже если надо то это закомментить, в формах заменит ьна __init__
+    # код у кастомаунтеф формы и там уже менять поля с супер инитом
+    # еще вариант - поменять имя на новое , везде заменить - в том числе и в настройках
+    
     path('accounts/login/', views.login_view, name='login'),
     path('accounts/', include('django.contrib.auth.urls')),
     path("login/success/", views.success_login, name='success_login'),

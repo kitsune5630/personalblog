@@ -63,9 +63,9 @@ class PostCreationForm(forms.Form):
         widget=forms.TextInput(attrs={'placeholder': 'новый тег'})
     )
 
-    class Meta:
-        model = PostsModel
-        fields = ['title', 'text'] 
+    # class Meta:
+    #     model = PostsModel
+    #     fields = ['title', 'text'] 
 
 class ProfileCreationForm(forms.Form):
     """
