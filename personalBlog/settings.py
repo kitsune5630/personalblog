@@ -138,5 +138,6 @@ STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 WHITENOISE_ROOT = BASE_DIR / "core" / "static"
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
-LOGIN_REDIRECT_URL = "success_login"
+LOGIN_REDIRECT_URL = "posts"
 LOGOUT_REDIRECT_URL = "/"
+LOGIN_URL = "login"

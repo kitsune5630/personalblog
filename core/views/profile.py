@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from core.forms import ProfileCreationForm
 from core.models import PostsModel, ProfileModel
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 # Create your views here.
 @login_required
 def profile_edit(request):
@@ -40,9 +41,17 @@ def profile_user(request, slug):
     """
     profile = get_object_or_404(ProfileModel, slug=slug)
     profile_user = profile.user
-    posts = PostsModel.objects.filter(author_id=profile_user.id)
+    posts = (
+        PostsModel.objects
+            .select_related("author")
+            .filter(author_id=profile_user.id)
+            .order_by("-created_at")
+    )
+    paginator = Paginator(posts, 5)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
     context = {
-        "profile_user": profile_user, "profile": profile, "posts": posts
+        "profile_user": profile_user, "profile": profile, "posts": page_obj
     }
     return render(request, "profile/profile_user.html", context=context)
 

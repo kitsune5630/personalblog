@@ -7,7 +7,7 @@ from transliterate import translit
 # put there for auto html generation plus db generation
 
 class TagsModel(models.Model):
-    name = models.CharField(max_length=50)
+    name = models.CharField(max_length=50, unique=True)
     def __str__(self): return self.name
 
 class PostsModel(models.Model):
@@ -25,7 +25,7 @@ class PostsModel(models.Model):
     text = models.TextField(max_length=1000)
     created_at = models.DateTimeField(auto_now_add=True)
     changed_at = models.DateTimeField(default=None, null=True, blank=True)
-    author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
+    author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="posts")
     tags = models.ManyToManyField(TagsModel, related_name="posts", blank=True)
 
     def save(self, *args, **kwargs):

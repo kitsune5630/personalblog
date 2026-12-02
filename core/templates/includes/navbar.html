@@ -3,7 +3,9 @@
     | <a href="{% url 'about' %}">Информация</a>
     | <a href="{% url 'post_search' %}">Поиск</a>
     {% include "includes/authenticated_user.html" %}<br>
-    <a href="{% url 'post_create' %}">Создать пост</a>
+    {% if user.is_authenticated %}
+        <a href="{% url 'post_create' %}">Создать пост</a>
+    {% endif %}
 </div>
 
 {# | <a href="{% url 'references' %}">Ссылки</a> #}
