@@ -10,7 +10,9 @@ def profile_edit(request):
     """
     # if hasattr(request.user, 'profile'):
     #     return redirect('home')
-    profile = request.user.profile
+    profile, created = ProfileModel.objects.get_or_create(
+        user=request.user
+    )
     if request.method == "POST":
         profile_form = ProfileCreationForm(request.POST)
         if profile_form.is_valid():

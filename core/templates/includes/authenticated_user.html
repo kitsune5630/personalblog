@@ -2,7 +2,7 @@
     {% if user.profile %}
     | <span>Привет, <a href="{% url 'profile_user' slug=request.user.profile.slug %}">{{ request.user.username }}</a>!</span>
     {% else %}
-    | <span>Привет, {{ profile_user.username }}</span>
+    | <span>Привет, {{ request.user.username }}</span>
     {% endif %}
     <form method="post" action="{% url 'logout' %}" style="display:inline;">
         {% csrf_token %}
