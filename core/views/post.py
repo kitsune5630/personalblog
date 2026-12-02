@@ -31,7 +31,9 @@ def post_detail(request, slug):
     )
     if request.method == "POST":
         if not request.user.is_authenticated:
-            return HttpResponseForbidden("Войдите, чтобы написать комментарий")
+            messages.info(request, "Войдите, чтобы написать комментарий")
+            return redirect("login")
+            # return HttpResponseForbidden("Войдите, чтобы написать комментарий")
         comment_form = CommentForm(request.POST)
         if comment_form.is_valid():
             comment = comment_form.save(commit=False)
@@ -104,7 +106,7 @@ def post_create(request):
                     tag, created = TagsModel.objects.get_or_create(name=tag_name)
                     post.tags.add(tag)
             messages.success(request, "Пост успешно создан!")
-            return redirect("success_post_create")
+            return redirect("post_detail", slug=post.slug)
     else:
         post_createform = PostCreationForm()
     context = {"form": post_createform }

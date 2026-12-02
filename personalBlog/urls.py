@@ -58,5 +58,10 @@ urlpatterns = [
 
 def custom_404(request, exception):
     return render(request, "errors/404.html", {"path": request.path}, status=404)
-
+def custom_400(request, exception):
+    return render(request, "errors/400.html", {"path": request.path}, status=400)
+def custom_403(request, exception):
+    return render(request, "errors/403.html", {"path": request.path}, status=403)
 handler404 = custom_404
+handler400 = custom_400
+handler403 = custom_403

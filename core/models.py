@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction, IntegrityError
 from django.utils.text import slugify
 from django.contrib.auth.models import User
 from django.dispatch import receiver
@@ -21,7 +21,7 @@ class PostsModel(models.Model):
     author - (ФК)
     """
     title = models.CharField(max_length=100, unique=False)
-    slug = models.SlugField(max_length=100, unique=True, blank=True, null=True)
+    slug = models.SlugField(max_length=100, unique=True, blank=True)
     text = models.TextField(max_length=1000)
     created_at = models.DateTimeField(auto_now_add=True)
     changed_at = models.DateTimeField(default=None, null=True, blank=True)
@@ -35,10 +35,22 @@ class PostsModel(models.Model):
 
             slug = base_slug
             counter = 1
-            while PostsModel.objects.filter(slug=slug).exists():
-                slug = f"{base_slug}-{counter}"
-                counter += 1
-            self.slug = slug
+
+            while True:
+                self.slug = slug
+                try:
+                    with transaction.atomic():
+                        return super().save(*args, **kwargs)
+                except IntegrityError:
+                    counter += 1
+                    slug = f"{base_slug}-{counter}"
+
+            # while PostsModel.objects.filter(slug=slug).exists():
+            #     slug = f"{base_slug}-{counter}"
+            #     counter += 1
+            # self.slug = slug
+
+
             # self.slug = slugify(self.title)
         super().save(*args, **kwargs)
 
@@ -59,7 +71,7 @@ class CommentModel(models.Model):
         показ в админке
     """
     author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="comments")
-    post = models.ForeignKey(PostsModel, on_delete=models.CASCADE, null=True, related_name="comments")
+    post = models.ForeignKey(PostsModel, on_delete=models.CASCADE, related_name="comments")
     text = models.CharField(max_length=1000, blank=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -82,7 +94,7 @@ class ProfileModel(models.Model):
     about_self - о себе
     """
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile", verbose_name="Профиль")
-    slug = models.SlugField(max_length=100, unique=True, blank=True, null=True)
+    slug = models.SlugField(max_length=100, unique=True, blank=True)
     phone_number = models.CharField(max_length=20, blank=True, null=True)
     telegram = models.CharField(max_length=20, blank=True, null=True)
     about_self = models.CharField(max_length=100, blank=True, null=True)
@@ -94,10 +106,21 @@ class ProfileModel(models.Model):
 
             slug = base_slug
             counter = 1
-            while ProfileModel.objects.filter(slug=slug).exists():
-                slug = f"{base_slug}-{counter}"
-                counter += 1
-            self.slug = slug
+
+            while True:
+                self.slug = slug
+                try:
+                    with transaction.atomic():
+                        return super().save(*args, **kwargs)
+                except IntegrityError:
+                    counter += 1
+                    slug = f"{base_slug}-{counter}"
+
+            # while ProfileModel.objects.filter(slug=slug).exists():
+            #     slug = f"{base_slug}-{counter}"
+            #     counter += 1
+            # self.slug = slug
+
             # self.slug = slugify(self.user.username)
         super().save(*args, **kwargs)
 

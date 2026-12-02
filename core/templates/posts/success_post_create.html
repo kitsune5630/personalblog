@@ -4,5 +4,5 @@
 
 {% block content %}
 {% for m in messages %}<p>{{ m }}</p>{% endfor %}
-<p><a href="/">На главную</a></p>
+<p><a href="{% url 'home' %}">На главную</a></p>
 {% endblock content %}
