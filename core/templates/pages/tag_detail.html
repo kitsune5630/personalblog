@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block title %}Посты тега{% endblock title %}
+
+{% block extra_css %}
+{% load static %}
+    <link rel="stylesheet" href="{% static 'css/posts.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+
+<h1>Посты тега  {{ tag.name }}</h1>
+{% for post in posts %}
+    <p>Пост</p>
+    <p>Автор:
+        {% if post.author.profile %}
+        <a href="{% url 'profile_user' slug=post.author.profile.slug %}">
+            {{ post.author.username }}
+        </a>
+        {% else %}
+            <p>{{ post.author.username|default:"Anon" }}</p>
+        {% endif %}
+    </p>
+    <p>Теги поста:
+        {% for post_tag in post.tags.all %}
+            <a href="{% url 'tag_detail' slug=post_tag.slug}">{{ post_tag.name }}</a>
+        {% endfor %}
+    </p>
+    <p>Заголовок:
+        <a href="{% url 'post_detail' slug=post.slug %}">{{ post.title }}</a>
+    </p>
+    <p>Текст: {{ post.text|truncatechars:30 }} </p>
+    <p></p>
+{% empty %}
+    <p>Пока нет постов у этого тега</p>
+{% endfor %}
+
+{% include 'includes/paginator.html' with object=posts %}
+
+{% endblock content %}
+

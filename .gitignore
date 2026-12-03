@@ -1,16 +1,12 @@
-.venv 
-db.sqlite3
+.venv
 __pycache__/
 node_modules/
 *.pyc
 *.py[cod]
 venv_314
 venv_315
-sqlite3.exe
-db.sqlite3
 node_modules/
 .env
-staticfiles/
 Записки.md
 Ошибки пойманные нейронкой.md
 Plan.md

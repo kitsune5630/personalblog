@@ -1,7 +1,7 @@
-from django.shortcuts import render
+from django.shortcuts import render, get_object_or_404
 from django.core.paginator import Paginator
 from django.contrib.auth.models import User
-from core.models import PostsModel
+from core.models import PostsModel, TagsModel
 from pathlib import Path
 import json
 from core.forms import SearchForm
@@ -98,3 +98,20 @@ def about(request):
     except FileNotFoundError:
         context = {}
     return render(request, "pages/about.html", context=context)
+
+def tag_detail(request, slug):
+    tag = get_object_or_404 (
+        TagsModel, slug=slug
+    )
+    posts = (
+        PostsModel.objects
+            .select_related("author", "author__profile") # автора на странице и ссылка на профиль
+            .prefetch_related("tags") # полезно если вывожу все теги на страницк
+            .order_by("-created_at")
+    )
+    posts = posts.filter(tags=tag)
+    paginator = Paginator(posts, 5)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    context = {"tag": tag, "posts": page_obj}
+    return render(request, "pages/tag_detail.html", context=context)

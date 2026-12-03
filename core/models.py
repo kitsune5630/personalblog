@@ -4,10 +4,42 @@ from django.contrib.auth.models import User
 from django.dispatch import receiver
 from django.db.models.signals import post_save
 from transliterate import translit
+from django.core.validators import MaxLengthValidator
+
+
+
 # put there for auto html generation plus db generation
 
 class TagsModel(models.Model):
     name = models.CharField(max_length=50, unique=True)
+    slug = models.SlugField(max_length=100, unique=True, blank=True)
+
+    def save(self, *args, **kwargs):
+        if not self.slug:
+            latin_name = translit(self.name, language_code="ru", reversed=True)
+            base_slug = slugify(latin_name)
+
+            slug = base_slug
+            counter = 1
+
+            while True:
+                self.slug = slug
+                try:
+                    with transaction.atomic():
+                        return super().save(*args, **kwargs)
+                except IntegrityError:
+                    counter += 1
+                    slug = f"{base_slug}-{counter}"
+
+            # while PostsModel.objects.filter(slug=slug).exists():
+            #     slug = f"{base_slug}-{counter}"
+            #     counter += 1
+            # self.slug = slug
+
+
+            # self.slug = slugify(self.title)
+        super().save(*args, **kwargs)
+    
     def __str__(self): return self.name
 
 class PostsModel(models.Model):
@@ -22,7 +54,7 @@ class PostsModel(models.Model):
     """
     title = models.CharField(max_length=100, unique=False)
     slug = models.SlugField(max_length=100, unique=True, blank=True)
-    text = models.TextField(max_length=1000)
+    text = models.TextField(validators=[MaxLengthValidator(1000)])
     created_at = models.DateTimeField(auto_now_add=True)
     changed_at = models.DateTimeField(default=None, null=True, blank=True)
     author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="posts")
@@ -131,6 +163,8 @@ class ProfileModel(models.Model):
             author_name = "Anon (deleted)"
         return f'Профиль {author_name}, id = {self.user.id}'
 
+class Likes(models.Model):
+    ...
 
 
 # class CustomUserModel(AbstractUser):
@@ -139,5 +173,3 @@ class ProfileModel(models.Model):
 
 #     def __str__(self):
 #         return self.username
-
-# <p><a href="{{ request.META.HTTP_REFERER|default:'/'}}">Назад</a></p>
