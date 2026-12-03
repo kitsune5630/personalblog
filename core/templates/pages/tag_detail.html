@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}Посты тега{% endblock title %}
+
+{% block extra_css %}
+{% load static %}
+    <link rel="stylesheet" href="{% static 'css/posts.css' %}">
+{% endblock extra_css %}
+
+{% block content %}
+
+<h1>Посты тега  {{ tag.name }}</h1>
+{% for post in posts %}
+<p><a href="{% url 'post_detail' slug=post.slug %}">{{ post.title }}</a></p>
+{% empty %}
+<p>Нет постов</p>
+{% endfor %}
+
+{% include 'includes/paginator.html' with object=posts %}
+
+{% endblock content %}
+

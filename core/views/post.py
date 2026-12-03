@@ -108,6 +108,7 @@ def post_create(request):
                 tag_names = tags_string.split()
                 for tag_name in tag_names:
                     tag, created = TagsModel.objects.get_or_create(name=tag_name)
+                    
                     post.tags.add(tag)
             messages.success(request, "Пост успешно создан!")
             return redirect("post_detail", slug=post.slug)

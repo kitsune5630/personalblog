@@ -53,6 +53,10 @@ urlpatterns = [
     path("profile/edit/", views.profile_edit, name="profile_edit"),
     path("profile/<slug:slug>/", views.profile_user, name="profile_user"),
     path("users/", views.all_users, name="all_users"),
+
+    # профиль тега
+    path("tag/<slug:slug>/", views.tag_detail, name="tag_detail"),
+
     # поиск
     path("search/", views.search, name="post_search"),
 

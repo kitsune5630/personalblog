@@ -6,3 +6,5 @@
 {% for m in messages %}<p>{{ m }}</p>{% endfor %}
 <p><a href="/">На главную</a></p>
 {% endblock content %}
+
+<p><a href="{{ request.META.HTTP_REFERER|default:'/'}}">Назад</a></p>
