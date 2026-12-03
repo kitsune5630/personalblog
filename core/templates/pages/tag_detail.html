@@ -11,9 +11,28 @@
 
 <h1>Посты тега  {{ tag.name }}</h1>
 {% for post in posts %}
-<p><a href="{% url 'post_detail' slug=post.slug %}">{{ post.title }}</a></p>
+    <p>Пост</p>
+    <p>Автор:
+        {% if post.author.profile %}
+        <a href="{% url 'profile_user' slug=post.author.profile.slug %}">
+            {{ post.author.username }}
+        </a>
+        {% else %}
+            <p>{{ post.author.username|default:"Anon" }}</p>
+        {% endif %}
+    </p>
+    <p>Теги поста:
+        {% for post_tag in post.tags.all %}
+            <a href="{% url 'tag_detail' slug=post_tag.slug}">{{ post_tag.name }}</a>
+        {% endfor %}
+    </p>
+    <p>Заголовок:
+        <a href="{% url 'post_detail' slug=post.slug %}">{{ post.title }}</a>
+    </p>
+    <p>Текст: {{ post.text|truncatechars:30 }} </p>
+    <p></p>
 {% empty %}
-<p>Нет постов</p>
+    <p>Пока нет постов у этого тега</p>
 {% endfor %}
 
 {% include 'includes/paginator.html' with object=posts %}
