@@ -1,10 +1,12 @@
 from django.contrib import messages
 from core.forms import PostCreationForm, CommentForm
-from core.models import PostsModel, TagsModel
+from core.models import PostsModel, TagsModel, VoteModel
 from django.utils import timezone
 from django.shortcuts import render, redirect, get_object_or_404
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, BadRequest
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
+from django.db.models import Sum
 
 # альтернатива для #if not request.user...
 # @login_required
@@ -20,7 +22,8 @@ def post_detail(request, slug):
     post = get_object_or_404(
         PostsModel.objects
             .select_related("author", "author__profile")
-            .prefetch_related("tags"),
+            .prefetch_related("tags")
+            .annotate(total_rating=Sum("votes__value")),
         slug=slug
     )
 
@@ -44,7 +47,9 @@ def post_detail(request, slug):
     else:
         comment_form = CommentForm()
     context = {
-        "post": post, "comments": comments, "comment_form":comment_form
+        "post": post, 
+        "comments": comments, 
+        "comment_form":comment_form
     }
     return render(request, "posts/post_detail.html", context=context)
 
@@ -122,3 +127,32 @@ def success_post_create(request):
     Успешное создание поста
     """
     return render(request, "posts/success_post_create.html")
+
+# быть залогиненным
+@login_required
+# онли POST запросы
+@require_POST
+def vote_post(request, slug: str):
+    post = get_object_or_404(
+        PostsModel.objects.all(),
+        slug=slug
+    )
+    new_value = int(request.POST.get("value"))
+
+    # валидация на стороне сервера
+    try:
+        new_value = int(request.POST.get("value"))
+    except (TypeError, ValueError):
+        raise BadRequest("invalid value")
+    if new_value not in (VoteModel.L, VoteModel.D):
+        raise BadRequest("invalid value")
+    
+    vote = VoteModel.objects.filter(user=request.user, post=post).first()
+    if vote and vote.value == new_value:
+        vote.delete()
+    elif vote:
+        vote.value = new_value
+        vote.save(update_fields=["value"])
+    else:
+        VoteModel.objects.create(user=request.user, post=post, value=new_value)
+    return redirect("post_detail", slug=slug)

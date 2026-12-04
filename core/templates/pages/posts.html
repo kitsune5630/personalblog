@@ -23,6 +23,7 @@
         <p class="meta">anon</p>
         {% endif %}
         <p>{{ post.text|truncatechars:30 }}</p>
+        <p>Рейтинг: {{ post.total_rating|default:"0" }}</p>
         <a href="{% url 'post_detail' slug=post.slug %}">Читать</a>
     </article>
 {% empty %}
