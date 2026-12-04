@@ -46,6 +46,7 @@ urlpatterns = [
     # path("post/<slug:slug>/comment/", views.post_comment, name="post_comment"), 
     # путь к посту с именем (заголовок поста, пока онли англ. -> переделать на все языки)
     # path("post/<int:pk>/", views.post_detail, name="post_detail"),
+    path("post/<slug:slug>/vote/", views.vote_post, name="vote_post"),
     path("post/<slug:slug>/", views.post_detail, name="post_detail"),
 
     # профиль пользователя

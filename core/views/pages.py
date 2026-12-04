@@ -2,10 +2,9 @@ from django.shortcuts import render, get_object_or_404
 from django.core.paginator import Paginator
 from django.contrib.auth.models import User
 from core.models import PostsModel, TagsModel
-from pathlib import Path
 import json
 from core.forms import SearchForm
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.conf import settings
 
 def home(request):
@@ -26,6 +25,7 @@ def posts(request):
     posts_list = (
         PostsModel.objects
             .select_related("author", "author__profile")
+            .annotate(total_rating=Sum("votes__value"))
             .order_by('-created_at')
     )
     paginator = Paginator(posts_list, 5)

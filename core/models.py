@@ -163,8 +163,31 @@ class ProfileModel(models.Model):
             author_name = "Anon (deleted)"
         return f'Профиль {author_name}, id = {self.user.id}'
 
-class Likes(models.Model):
-    ...
+class VoteModel(models.Model):
+    L = 1
+    D = -1
+    FEEDBACK_OPTIONS = (
+        (L, 'Like'),
+        (D, 'Dislike')
+    )
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='votes')
+    post = models.ForeignKey(PostsModel, on_delete=models.CASCADE, related_name='votes')
+    created_at = models.DateTimeField(auto_now_add=True)
+    value = models.SmallIntegerField(choices=FEEDBACK_OPTIONS)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "post"],
+                name="unique_user_vote"
+            )
+        ]
+        verbose_name = "Голос" 
+        verbose_name_plural = "Голоса"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f'{self.user} -> {self.post_id}'
 
 
 # class CustomUserModel(AbstractUser):
