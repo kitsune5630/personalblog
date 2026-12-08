@@ -24,7 +24,7 @@ admin.site.has_permission = lambda request: request.user.is_active and request.u
 urlpatterns = [
     path("admin/", admin.site.urls), 
     path("", views.home, name='home'),
-
+    path("api/", include("core.api_urls")),
     # логин + успех
     # позже если надо то это закомментить, в формах заменит ьна __init__
     # код у кастомаунтеф формы и там уже менять поля с супер инитом
