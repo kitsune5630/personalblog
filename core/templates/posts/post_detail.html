@@ -40,11 +40,14 @@
 
 <p>Описание:</p>
 <div class="post-text">{{ post.text }}</div>
+<br>
+{% if user.is_authenticated %}
 <form method="POST" action="{% url 'vote_post' slug=post.slug %}">
     {% csrf_token %}
     <button name="value" value="1">Лайк</button>
     <button name="value" value="-1">Дизлайк</button>
 </form>
+{% endif %}
 <p>Рейтинг: {{ post.total_rating|default:"0" }}</p>
 
 <p>Все комментарии</p>
