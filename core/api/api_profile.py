@@ -6,6 +6,8 @@ from core.models import ProfileModel
 from core.serializers import ProfileSerializer
 
 class ProfileListAPIView(APIView):
+    serializer_class = ProfileSerializer
+
     def get(self, request):
         profiles = ProfileModel.objects.all()
         serializer = ProfileSerializer(profiles, many=True)
@@ -19,6 +21,8 @@ class ProfileListAPIView(APIView):
         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class ProfileDetailAPIView(APIView):
+    serializer_class = ProfileSerializer
+
     def get_object(self, pk):
         try:
             return ProfileModel.objects.get(pk=pk)
@@ -30,6 +34,13 @@ class ProfileDetailAPIView(APIView):
         serializer = ProfileSerializer(profile)
         return Response(serializer.data)
 
+    def put(self, request, pk):
+        profile = self.get_object(pk)
+        serializer = ProfileSerializer
+        if profile.user != request.user:
+            return Response(status=status.HTTP_403_FORBIDDEN)
+        
+        
     def delete(self, request, pk):
         profile = self.get_object(pk)
         if profile.user != request.user:

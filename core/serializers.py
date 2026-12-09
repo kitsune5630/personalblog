@@ -22,7 +22,9 @@ class TagSerializer(serializers.ModelSerializer):
 
 class ProfileSerializer(serializers.Serializer):
     id = serializers.IntegerField(read_only=True)
-    user = serializers.PrimaryKeyRelatedField(queryset=User.objects.all())
+    user = serializers.PrimaryKeyRelatedField(
+        read_only=True
+    )
     phone_number = serializers.CharField(
         max_length=20, required=False,
         allow_blank=True, allow_null=True
