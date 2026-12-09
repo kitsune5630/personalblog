@@ -92,7 +92,7 @@ class PostsModel(models.Model):
         except User.DoesNotExist:
             author_name = "Anon (deleted)"
         title = self.title if self.title else "Unknown"
-        return f'Пост {self.id} от {author_name}'
+        return f'Пост {self.slug} (id={self.id}) от {author_name}'
 
 class CommentModel(models.Model):
     """
