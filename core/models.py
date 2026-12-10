@@ -5,7 +5,12 @@ from django.dispatch import receiver
 from django.db.models.signals import post_save
 from transliterate import translit
 from django.core.validators import MaxLengthValidator
-
+# {
+#     "user": 19,
+#     "phone_number": "2",
+#     "telegram": "3",
+#     "about_self": "4"
+# }
 
 
 # put there for auto html generation plus db generation
@@ -125,7 +130,10 @@ class ProfileModel(models.Model):
     telegram - тг
     about_self - о себе
     """
-    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="profile", verbose_name="Профиль")
+    user = models.OneToOneField(
+        User, on_delete=models.CASCADE, 
+        related_name="profile", verbose_name="Профиль"
+    )
     slug = models.SlugField(max_length=100, unique=True, blank=True)
     phone_number = models.CharField(max_length=20, blank=True, null=True)
     telegram = models.CharField(max_length=20, blank=True, null=True)

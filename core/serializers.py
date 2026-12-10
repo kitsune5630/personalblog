@@ -42,3 +42,8 @@ class ProfileSerializer(serializers.Serializer):
     def create(self, validated_data):
         return ProfileModel.objects.create(**validated_data)
 
+    def update(self, instance, validated_data):
+        instance.phone_number = validated_data.get('phone_number', instance.phone_number)
+        instance.telegram = validated_data.get('telegram', instance.telegram)
+        instance.about_self = validated_data.get('about_self', instance.about_self)
+        return instance
