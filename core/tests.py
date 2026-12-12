@@ -2,13 +2,18 @@ from django.test import TestCase
 from django.urls import reverse
 from core.models import PostsModel
 
+from rest_framework.test import APITestCase
+from rest_framework import status
+#from django.urls import reverse
+from django.contrib.auth.models import User
+
 class PostsViewTest(TestCase):
     #def setUp - перед каждым тестом
     #def setUpTestData - единожды
     
-    @classmethod
-    def setUp(cls):
-        cls.post = PostsModel.objects.create(title='Test', text='Text')
+    
+    def setUp(self):
+        self.post = PostsModel.objects.create(title='Test', text='Text')
 
     def test_posts_page_open(self):
         response = self.client.get(reverse('posts'))
@@ -35,3 +40,13 @@ class PostsViewTest(TestCase):
 8. Создание комментария 
 9. Редактирование своего поста
 """
+
+class ProfileAPITest(APITestCase):
+    
+    def setUp(self):
+        self.user = User.objects.create_user(username="abc", email="abc@abc.com", password="abcde12345")
+    
+    def test_anonymous_cannot_delete_profile(self):
+        url = reverse('profile-details', kwargs={'pk': self.user.profile.pk})
+        response = self.client.delete(url)
+        self.assertEqual(response.status_code, [status.HTTP_403_FORBIDDEN, status.HTTP_401_UNAUTHORIZED])
