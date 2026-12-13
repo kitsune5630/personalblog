@@ -12,9 +12,9 @@ router.register(r"comments", CommentViewSet)
 router.register(r"tags", TagsViewSet)
 
 urlpatterns = [
-    path("profiles/", ProfileListAPIView.as_view()),
-    path("profiles/<int:pk>/", ProfileDetailAPIView.as_view()),
-    path("search/", SearchAPIView.as_view()),
+    path("profiles/", ProfileListAPIView.as_view(), name="profile-list"),
+    path("profiles/<int:pk>/", ProfileDetailAPIView.as_view(), name="profile-details"),
+    path("search/", SearchAPIView.as_view(), name="search"),
 
 ]
 
