@@ -137,7 +137,7 @@ class ProfileModel(models.Model):
     slug = models.SlugField(max_length=100, unique=True, blank=True)
     phone_number = models.CharField(max_length=20, blank=True, null=True)
     telegram = models.CharField(max_length=20, blank=True, null=True)
-    about_self = models.CharField(max_length=100, blank=True, null=True)
+    about_self = models.CharField(max_length=1000, blank=True, null=True)
     
     def save(self, *args, **kwargs):
         if not self.slug:
