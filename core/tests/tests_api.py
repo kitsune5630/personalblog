@@ -13,8 +13,30 @@ class ProfileAPITest(APITestCase):
         response = self.client.delete(url)
         self.assertIn(response.status_code, [status.HTTP_403_FORBIDDEN, status.HTTP_401_UNAUTHORIZED])
 
+    def test_posts_page_open(self):
+        ...
 
-        """
+    def test_anon_cant_create(self):
+        ...
+
+    def test_succesfully_created_post(self):
+        ...
+    def test_succesfull_registration_and_login(self):
+        ...
+
+    def test_search(self):
+        ...
+
+    def test_profile_edit_success(self):
+        ...
+
+    def test_profile_edit_non_self_profile_forbidden(self):
+        ...
+
+    def test_create_comment(self):
+        ...
+
+"""
 1. Проверка открытия списка (постов)
 2. Проверка отказа в создании поста аноном
 3. Успешное создание поста пользователем

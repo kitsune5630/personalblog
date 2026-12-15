@@ -5,8 +5,10 @@ node_modules/
 *.py[cod]
 venv_314
 venv_315
-node_modules/
 .env
 Записки.md
 Ошибки пойманные нейронкой.md
 Plan.md
+sqlite3.exe
+staticfiles/
+db.sqlite3
