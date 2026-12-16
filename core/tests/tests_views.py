@@ -1,6 +1,6 @@
 from django.test import TestCase
 from django.urls import reverse
-from core.models import PostsModel
+from core.models import PostsModel, VoteModel
 from django.contrib.auth.models import User
 from rest_framework import status
 
@@ -9,8 +9,12 @@ class PostsViewTest(TestCase):
     #def setUpTestData - единожды
     
     def setUp(self):
-        self.user = User.objects.create_user(username="user1", password="password1")
-        self.post = PostsModel.objects.create(title='SetupPost', text='SetupPost')     
+        self.user = User.objects.create_user(
+            username="user1", password="password1"
+        )
+        self.post = PostsModel.objects.create(
+            title='SetupPost', text='SetupPost'
+        )     
 
     def test_posts_page_open(self):
         response = self.client.get(reverse('posts'))
@@ -84,7 +88,9 @@ class PostsViewTest(TestCase):
         self.assertIn(other_post, results)
 
         post_with_author = PostsModel.objects.create(title='AuthorTest', author=self.user, text='asd')
-        response3 = self.client.get(reverse('post_search'), {"author": "user1"})
+        response3 = self.client.get(
+            reverse('post_search'), {"author": "user1"}
+        )
         results = list(response3.context['results'])
         self.assertIn(post_with_author, results)
         self.assertEqual(response3.context['count_posts'], 1)
@@ -161,11 +167,68 @@ class PostsViewTest(TestCase):
         test_text = 'Lorem Ipsum Test Text'
         response = self.client.post(url, {'text': test_text})
         self.assertEqual(response.status_code, status.HTTP_302_FOUND)
+
         comment = self.post.comments.get(text=test_text)
         self.assertEqual(comment.text, test_text)
         self.assertEqual(comment.author, self.user)
         self.assertEqual(self.post.comments.count(), 1)
 
+    def test_incorrect_input(self):
+        self.client.force_login(self.user)
+        url = reverse('post_create')
+        response = self.client.post(url, {'title':'title1', 'text': 'text1'})
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_vote_and_repeat_vote(self):
+        self.client.force_login(self.user)
+        url = reverse('vote_post', kwargs={"slug": self.post.slug})
+        value1, value_neg1 = 1, -1
+
+        response1 = self.client.post(url, {'value': f'{value1}'})
+        self.assertEqual(response1.status_code, status.HTTP_302_FOUND)
+        self.assertEqual(VoteModel.objects.count(), 1)
+        vote = VoteModel.objects.first()
+        self.assertEqual(vote.value, value1)
+        self.assertEqual(vote.user, self.user)
+        self.assertEqual(vote.post, self.post)
+
+        response_same = self.client.post(url, {'value': f'{value1}'})
+        self.assertEqual(response_same.status_code, status.HTTP_302_FOUND)
+        self.assertEqual(VoteModel.objects.count(), 0)
+
+        response_1 = self.client.post(url, {'value': f'{value_neg1}'})
+        self.assertEqual(response_1.status_code, status.HTTP_302_FOUND)
+        self.assertEqual(VoteModel.objects.count(), 1)
+        vote = VoteModel.objects.first()
+        self.assertEqual(vote.value, value_neg1)
+        self.assertEqual(vote.user, self.user)
+        self.assertEqual(vote.post, self.post)
+
+    def test_undefined_slug(self):
+        response_profile = self.client.get(
+            reverse('profile_user', kwargs={"slug": "undefinedslug"})
+        )
+        self.assertEqual(response_profile.status_code, status.HTTP_404_NOT_FOUND)
+        response_post = self.client.get(
+            reverse('post_detail', kwargs={"slug": "undefinedslug"})
+        )
+        self.assertEqual(response_post.status_code, status.HTTP_404_NOT_FOUND)
+        response_tag = self.client.get(
+            reverse('tag_detail', kwargs={'slug':'undefinedslug'})
+        )
+        self.assertEqual(response_tag.status_code, status.HTTP_404_NOT_FOUND)
+
+    def test_registration_with_existed_username(self):
+        url = reverse('registration')
+        data = {
+            "username": "user1", 
+            "password1": "test_password", 
+            "password2": "test_password", 
+            "email":"email@email.com"
+        }
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.assertEqual(User.objects.count(), 1)    
 """
 1. Проверка открытия списка (постов) +
 2. Проверка отказа в создании поста аноном (+)
@@ -174,5 +237,11 @@ class PostsViewTest(TestCase):
 5. Поиск дал нужные результаты (пустой поиск, поиск с 1 параметром, 2мя, 3мя) +
 6. Редактирование профиля (права доступа - только владелец) +
 7. Проверка отказа в редактировании чужого поста (чужой пытается редактировать) +
-8. Создание комментария 
+8. Создание комментария +
+9. Некорректных входных данных. +
+10. Повторного голосования. +
+11. Несуществующих slug. +
+12. Повторной регистрации с существующим email, 
+    если email должен быть уникальным. + email на username
+
 """

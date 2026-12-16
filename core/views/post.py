@@ -137,7 +137,7 @@ def vote_post(request, slug: str):
         PostsModel.objects.all(),
         slug=slug
     )
-    new_value = int(request.POST.get("value"))
+    #new_value = int(request.POST.get("value"))
 
     # валидация на стороне сервера
     try:

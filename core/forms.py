@@ -53,13 +53,13 @@ class PostCreationForm(forms.Form):
     text = forms.CharField(
         max_length = 1000, min_length=10,
         label="Пост", help_text="Введите текст поста",
-        widget=forms.Textarea,
+        widget=forms.Textarea(attrs={'minlength': 10}),
     )
 
     tags_input = forms.CharField(
         required=False, 
         label="Теги", 
-        help_text="Введите теги через пробел или запятую",
+        help_text="Введите теги через пробел",
         widget=forms.TextInput(attrs={'placeholder': 'новый тег'})
     )
 
