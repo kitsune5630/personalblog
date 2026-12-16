@@ -4,6 +4,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response 
 from core.models import ProfileModel
 from core.serializers import ProfileSerializer
+from rest_framework.pagination import PageNumberPagination
 
 class ProfileListAPIView(APIView):
     """
@@ -19,8 +20,16 @@ class ProfileListAPIView(APIView):
         profiles = (
             ProfileModel.objects.all()
         )
-        serializer = ProfileSerializer(profiles, many=True)
-        return Response(serializer.data)
+
+        paginator = PageNumberPagination()
+        paginator.page_size = 5
+        page = paginator.paginate_queryset(profiles, request, view=self)
+        self.paginator = paginator   
+        serializer = ProfileSerializer(page, many=True)
+        #return Response(serializer.data)
+        return paginator.get_paginated_response(serializer.data)
+        # serializer = ProfileSerializer(profiles, many=True)
+        # return Response(serializer.data)
 
     def post(self, request):
         serializer = ProfileSerializer(data=request.data)

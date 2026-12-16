@@ -3,6 +3,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response 
 from core.models import PostsModel
 from core.serializers import PostSerializer
+from rest_framework.pagination import PageNumberPagination
 
 class SearchAPIView(APIView):
     """
@@ -16,6 +17,7 @@ class SearchAPIView(APIView):
             PostsModel.objects
                 .select_related("author", "author__profile")
                 .prefetch_related("tags")
+                .order_by("id")
         )
 
     def get(self, request):
@@ -31,5 +33,11 @@ class SearchAPIView(APIView):
             results = results.distinct()
         if author:
             results = results.filter(author__username=author)
-        serializer = PostSerializer(results, many=True)
-        return Response(serializer.data)
+
+        paginator = PageNumberPagination()
+        paginator.page_size = 5
+        page = paginator.paginate_queryset(results, request, view=self)
+        self.paginator = paginator   
+        serializer = PostSerializer(page, many=True)
+        #return Response(serializer.data)
+        return paginator.get_paginated_response(serializer.data)

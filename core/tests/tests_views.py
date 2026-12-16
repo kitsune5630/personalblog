@@ -88,7 +88,9 @@ class PostsViewTest(TestCase):
         self.assertIn(other_post, results)
 
         post_with_author = PostsModel.objects.create(title='AuthorTest', author=self.user, text='asd')
-        response3 = self.client.get(reverse('post_search'), {"author": "user1"})
+        response3 = self.client.get(
+            reverse('post_search'), {"author": "user1"}
+        )
         results = list(response3.context['results'])
         self.assertIn(post_with_author, results)
         self.assertEqual(response3.context['count_posts'], 1)
@@ -201,7 +203,6 @@ class PostsViewTest(TestCase):
         self.assertEqual(vote.value, value_neg1)
         self.assertEqual(vote.user, self.user)
         self.assertEqual(vote.post, self.post)
-        
 
     def test_undefined_slug(self):
         response_profile = self.client.get(
@@ -237,10 +238,10 @@ class PostsViewTest(TestCase):
 6. Редактирование профиля (права доступа - только владелец) +
 7. Проверка отказа в редактировании чужого поста (чужой пытается редактировать) +
 8. Создание комментария +
-9. Некорректных входных данных. !
-10. Повторного голосования. !
-11. Несуществующих slug. !
+9. Некорректных входных данных. +
+10. Повторного голосования. +
+11. Несуществующих slug. +
 12. Повторной регистрации с существующим email, 
-    если email должен быть уникальным. ! email на username
+    если email должен быть уникальным. + email на username
 
 """
