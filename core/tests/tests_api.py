@@ -2,7 +2,7 @@ from rest_framework.test import APITestCase
 from rest_framework import status
 from django.urls import reverse
 from django.contrib.auth.models import User
-from core.models import PostsModel, VoteModel
+from core.models import PostsModel, VoteModel, ProfileModel
 
 class ProfileAPITest(APITestCase):
     
@@ -83,7 +83,24 @@ class ProfileAPITest(APITestCase):
         self.assertEqual(response3.data['count'], 1)
 
     def test_profile_edit_success(self):
-        ...
+        self.client.force_authenticate(self.user)
+        url = reverse('profile-details', kwargs={'pk': self.user.profile.id})
+        response2 = self.client.get(url)
+        self.assertEqual(response2.status_code, status.HTTP_200_OK)
+
+        other = User.objects.create_user(username="abcde", password='abcde')
+        other_profile_before = other.profile.about_self
+
+        response3 = self.client.put(url, {
+            "phone_number": "7999",
+            "about_self": "new about self information"
+        }, format='json')
+        self.assertEqual(response3.status_code, status.HTTP_200_OK)
+        
+        self.user.profile.refresh_from_db()
+        other.profile.refresh_from_db()
+        self.assertEqual(self.user.profile.about_self, "new about self information")
+        self.assertEqual(other.profile.about_self, other_profile_before)
 
     def test_profile_edit_non_self_profile_forbidden(self):
         ...
