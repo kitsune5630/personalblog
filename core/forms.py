@@ -41,10 +41,8 @@ class CustomAuthenticationForm(AuthenticationForm):
     )
 
 class PostCreationForm(forms.Form):
+    """Форма для создания поста"""
 
-    """
-    Форма для создания поста
-    """
     title = forms.CharField(
         max_length=100, min_length=5,
         label="Заголовок", help_text="Введите заголовок",
