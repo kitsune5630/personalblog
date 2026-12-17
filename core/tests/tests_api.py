@@ -2,7 +2,7 @@ from rest_framework.test import APITestCase
 from rest_framework import status
 from django.urls import reverse
 from django.contrib.auth.models import User
-from core.models import PostsModel, VoteModel, ProfileModel
+from core.models import PostsModel, VoteModel, ProfileModel, TagsModel
 
 class ProfileAPITest(APITestCase):
     
@@ -13,6 +13,9 @@ class ProfileAPITest(APITestCase):
         self.post = PostsModel.objects.create(
             title='SetupPost', text='SetupPost'
         ) 
+        self.tag = TagsModel.objects.create(
+            name="tag1"
+        )
 
     def test_anonymous_cannot_delete_profile(self):
         url = reverse('profile-details', kwargs={'pk': self.user.profile.pk})
@@ -102,8 +105,68 @@ class ProfileAPITest(APITestCase):
         self.assertEqual(self.user.profile.about_self, "new about self information")
         self.assertEqual(other.profile.about_self, other_profile_before)
 
-    def test_profile_edit_non_self_profile_forbidden(self):
-        ...
+    def test_profile_cant_edit_other(self):
+        other_user = User.objects.create_user(username='abcde12345', password='asdf')
+        other_user_about = other_user.profile.about_self
+        self.client.force_authenticate(other_user)
+        url = reverse('profile-details', kwargs={'pk': self.user.profile.id})
+        response = self.client.put(url, 
+            {'about_self': '1234567890'}, format='json'
+        )
+        
+        self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
+        other_user.profile.refresh_from_db()
+        self.assertEqual(other_user_about, other_user.profile.about_self)
+
+    def test_post_edit_non_self_post_forbidden(self):
+        # создаю
+        self_post = PostsModel.objects.create(
+            title="Test1", author=self.user, text="abcdeabcde"
+        )
+        other_user = User.objects.create_user(
+            username='other', password='other1'
+        )
+        other_post = PostsModel.objects.create(
+            title='Other post', author=other_user, text="wowowwowow"
+        )
+
+        # доступ
+        url = reverse("posts-detail", kwargs={"pk": other_post.id})
+        response_anon = self.client.get(url)
+        self.assertEqual(response_anon.status_code, status.HTTP_200_OK)
+
+        # логин
+        self.client.force_authenticate(self.user)
+
+        # попытка доступа
+        full_other_url = url
+        response_other_get = self.client.get(full_other_url)
+        self.assertEqual(response_other_get.status_code, status.HTTP_200_OK)
+        #  и редактирования чужого
+        response_other_put = self.client.put(full_other_url, 
+            {'title': '111111', 'text':'abcdefghijk'}, format='json'
+        )
+        self.assertEqual(response_other_put.status_code, status.HTTP_403_FORBIDDEN)
+
+        # попытка доступа
+        self_url = reverse("posts-detail", kwargs={"pk": self_post.id})
+        response_self_get = self.client.get(full_other_url)
+        self.assertEqual(response_self_get.status_code, status.HTTP_200_OK)
+        #  и редактирования чужого
+        response_self_put = self.client.put(self_url, 
+            {'title': '111111', 'text':'abcdefghijk', 'tags': ['tag1'] }, 
+            format='json'
+        )
+        self.assertEqual(response_self_put.status_code, status.HTTP_200_OK)
+        # сравнение с было-стало
+        other_post_title = other_post.title
+        self_post.refresh_from_db()
+        other_post.refresh_from_db()
+
+        self.assertEqual(self_post.tags.count(), 1)
+        self.assertEqual(self_post.tags.first().name, 'tag1')
+        self.assertEqual(self_post.title, '111111')
+        self.assertEqual(other_post.title, other_post_title)
 
     def test_create_comment(self):
         self.client.force_authenticate(self.user)
@@ -127,30 +190,72 @@ class ProfileAPITest(APITestCase):
         self.assertEqual(self.post.comments.count(), 1)
 
     def test_incorrect_input(self):
-        ...
+        self.client.force_authenticate(self.user)
+        url = reverse('posts-list')
+        response = self.client.post(
+            url, {'title':'title1', 'text': 'text1'}
+        )
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
 
     def test_vote_and_repeat_vote(self):
-        ...
+        self.client.force_login(self.user)
 
-    def test_undefined_slug(self):
-        ...
+        url = reverse('votes')
+        response_get = self.client.get(url)
+        self.assertEqual(response_get.status_code, status.HTTP_200_OK)
+        value1, value_neg1 = VoteModel.L, VoteModel.D
+        
+        response1 = self.client.post(url, 
+            {'post': self.post.id, 'value': f'{value1}'}, format='json'
+        )
+        self.assertEqual(response1.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(VoteModel.objects.count(), 1)
 
-    def test_registration_with_existed_username(self):
-        ...
+        vote = VoteModel.objects.first()
+        self.assertEqual(vote.value, value1)
+        self.assertEqual(vote.user, self.user)
+        self.assertEqual(vote.post, self.post)
+
+        response_same = self.client.post(url, 
+            {'post': self.post.id, 'value': f'{value1}'}, format='json'
+        )
+        self.assertEqual(response_same.status_code, status.HTTP_204_NO_CONTENT)
+        self.assertEqual(VoteModel.objects.count(), 0)
+
+        response_1 = self.client.post(url, 
+            {'post': self.post.id, 'value': f'{value_neg1}'}, format='json'
+        )
+        self.assertEqual(response_1.status_code, status.HTTP_201_CREATED)
+        self.assertEqual(VoteModel.objects.count(), 1)
+        
+        vote = VoteModel.objects.first()
+        vote.refresh_from_db()
+        self.assertEqual(vote.value, value_neg1)
+        self.assertEqual(vote.user, self.user)
+        self.assertEqual(vote.post, self.post)
+
+        response_change = self.client.post(url,
+            {'post': self.post.id, 'value': f'{value1}'}, format='json'
+        )
+        self.assertEqual(response_change.status_code, status.HTTP_200_OK)
+        self.assertEqual(VoteModel.objects.count(), 1)
+
+    def test_undefined_pk(self):
+        url = reverse('posts-detail', kwargs={'pk': '11111'})
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
 """
 1. Проверка открытия списка (постов)
 2. Проверка отказа в создании поста аноном
 3. Успешное создание поста пользователем
-4. Успешная регистрация + Успешный логин  ----
+
 5. Поиск дал нужные результаты (пустой поиск, поиск с 1 параметром, 2мя, 3мя)
 6. Редактирование профиля (права доступа - только владелец)
 7. Проверка отказа в редактировании чужого поста (чужой пытается редактировать)
 8. Создание комментария
-
 9. Некорректных входных данных. 
 10. Повторного голосования. 
 11. Несуществующих slug. 
-12. Повторной регистрации с существующим username, 
-    если username должен быть уникальным. 
+
 """

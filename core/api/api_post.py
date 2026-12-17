@@ -5,6 +5,7 @@ from core.serializers import (
     )
 from rest_framework.views import APIView
 from rest_framework.response import Response
+from rest_framework.pagination import PageNumberPagination
 
 
 class IsOwnerOrAdmin(permissions.BasePermission):
@@ -55,8 +56,14 @@ class VoteAPIView(APIView):
 
     def get(self, request):
         votes = VoteModel.objects.filter(user=request.user)
-        serializer = VoteSerializer(votes, many=True)
-        return Response(serializer.data)
+        
+        paginator = PageNumberPagination()
+        paginator.page_size = 5
+        page = paginator.paginate_queryset(votes, request, view=self)
+        self.paginator = paginator   
+
+        serializer = VoteSerializer(page, many=True)
+        return paginator.get_paginated_response(serializer.data)
 
     def post(self, request):
         serializer = VoteSerializer(data=request.data)
