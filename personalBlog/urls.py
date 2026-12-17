@@ -24,12 +24,10 @@ admin.site.has_permission = lambda request: request.user.is_active and request.u
 urlpatterns = [
     path("admin/", admin.site.urls), 
     path("", views.home, name='home'),
+    # редирект на posts/ но пока сойдет
+    path("api/auth/", include("rest_framework.urls")),  
     path("api/", include("core.api_urls")),
-    # логин + успех
-    # позже если надо то это закомментить, в формах заменит ьна __init__
-    # код у кастомаунтеф формы и там уже менять поля с супер инитом
-    # еще вариант - поменять имя на новое , везде заменить - в том числе и в настройках
-    
+
     path('accounts/login/', views.login_view, name='login'),
     path('accounts/', include('django.contrib.auth.urls')),
     path("login/success/", views.success_login, name='success_login'),
