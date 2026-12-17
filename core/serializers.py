@@ -1,11 +1,21 @@
 from rest_framework import serializers
-from .models import PostsModel, CommentModel, TagsModel, ProfileModel
-from django.contrib.auth.models import User
+from .models import (
+        PostsModel, CommentModel, TagsModel, 
+        ProfileModel, VoteModel
+    )
 
 class PostSerializer(serializers.ModelSerializer):
+    tags = serializers.SlugRelatedField(
+        many=True,
+        slug_field="name",
+        queryset=TagsModel.objects.all(),
+        required=False
+    )
+    text = serializers.CharField(min_length=10)
+
     class Meta:
         model = PostsModel
-        fields = ["id", "title", "slug", "text", "author", "created_at"]
+        fields = ["id", "title", "slug", "text", "author", "tags", "created_at"]
         read_only_fields = ['author', 'created_at', "slug"]
 
 class CommentSerializer(serializers.ModelSerializer):
@@ -48,3 +58,9 @@ class ProfileSerializer(serializers.Serializer):
         instance.about_self = validated_data.get('about_self', instance.about_self)
         instance.save()
         return instance
+
+class VoteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = VoteModel
+        fields = ['id', 'user', 'post', 'created_at', 'value']
+        read_only_fields = ['user', 'created_at']

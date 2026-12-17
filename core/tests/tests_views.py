@@ -118,7 +118,24 @@ class PostsViewTest(TestCase):
         self.assertEqual(self.user.profile.about_self, "new about self information")
         self.assertEqual(other.profile.about_self, other_profile_before)
 
-    def test_profile_edit_non_self_profile_forbidden(self):
+    def test_profile_cant_edit_other(self):
+        other_user = User.objects.create_user(username='abcde12345', password='asdf')
+        other_user_about = other_user.profile.about_self
+
+        self.client.force_login(self.user)
+
+        url = reverse('profile_edit')
+        response = self.client.post(url, 
+            {'about_self': '1234567890', "slug": "abcde12345"}
+        )
+        
+        self.user.profile.refresh_from_db()
+        other_user.profile.refresh_from_db()
+        
+        self.assertEqual(self.user.profile.about_self, "1234567890")
+        self.assertEqual(other_user_about, other_user.profile.about_self)
+
+    def test_post_edit_non_self_post_forbidden(self):
         self_post = PostsModel.objects.create(title="Test1", author=self.user, text="abcdeabcde")
 
         other_user = User.objects.create_user(username='other', password='other1')
@@ -134,13 +151,12 @@ class PostsViewTest(TestCase):
         response = self.client.get(full_other_url)
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
 
-
         self_url = reverse("post_edit", kwargs={"slug": self_post.slug})
         response_self = self.client.get(self_url)
         self.assertEqual(response_self.status_code, status.HTTP_200_OK)
 
         # self_post_profile = self_post.title
-        other_post_profile = other_post.title
+        other_post_title = other_post.title
         response_self_post = self.client.post(self_url, {
             "title": "abcde",
             "text": "1234567890",
@@ -154,7 +170,7 @@ class PostsViewTest(TestCase):
         self.assertEqual(self_post.tags.count(), 1)
         self.assertEqual(self_post.tags.first().name, 'tag1')
         self.assertEqual(self_post.title, 'abcde')
-        self.assertEqual(other_post.title, other_post_profile)
+        self.assertEqual(other_post.title, other_post_title)
 
         # response11 = self.client.post(full_other_url, {"title": "hacked", "text": "x"})
         # self.assertEqual(response11.status_code, status.HTTP_403_FORBIDDEN)
