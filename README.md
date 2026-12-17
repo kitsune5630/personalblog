@@ -97,7 +97,7 @@ start http://localhost:8000/
 | GET | '/api/profiles/<id>/' | Аноним | Детали профиля |
 | PUT/PATCH | '/api/profiles/<id>/' | Только владелец | Изменить данные профиля |
 
-Пример: 'GET /api/profiles/<id>/'
+Пример: `GET /api/profiles/<id>/`
 ```json
 {
     "id":3,
@@ -117,7 +117,7 @@ start http://localhost:8000/
 | GET | '/api/posts/<id>/' | Аноним | Детали публикации |
 | PUT/PATCH | '/api/posts/<id>/' | Только автор | Изменить детали публикации |
 
-Пример: 'GET /api/posts/<id>/
+Пример: `GET /api/posts/<id>/`
 ```json
 {
     "id": 5,
@@ -138,7 +138,7 @@ start http://localhost:8000/
 | GET | '/api/comments/<id>/' | Аноним | Детали комментария |
 | PUT/PATCH | '/api/comments/<id>/' | Только автор | Изменить детали комментария |
 
-Пример: 'GET /api/comments/<id>/
+Пример: `GET /api/comments/<id>/`
 ```json
 {
     "id": 1,
@@ -156,7 +156,7 @@ start http://localhost:8000/
 | GET | '/api/tags/<id>/' | Аноним | Детали тега |
 | PATCH | '/api/posts/<id>/' | Только автор | Добавление/изменение тегов своего поста |
 
-Пример: 'GET /api/tags/<id>/
+Пример: `GET /api/tags/<id>/`
 ```json
 {
     "id": 1,
@@ -168,7 +168,7 @@ start http://localhost:8000/
     ]
 }
 ```
-PATCH /api/posts/<id>/
+`PATCH /api/posts/<id>/`
 ```json
 {
     "id": 106,
@@ -183,7 +183,7 @@ PATCH /api/posts/<id>/
 ```
 #### Поиск
 
-GET /api/search/?title=aaaaa&author=aaaaa
+`GET /api/search/?title=aaaaa&author=aaaaa`
 
 ```json
 {
@@ -207,11 +207,10 @@ GET /api/search/?title=aaaaa&author=aaaaa
 
 1. Для запуска теста выполнить команду:
 
-```
-python manage.py test core/tests
-```
+`python manage.py test core/tests`
 
-2. Сами тесты
+2. Тесты
+
 HTML-тесты:
 - Просмотр списка публикаций - успешный показ всех публикаций
 - Отказ в создании поста аноном - редирект на страницу входа
@@ -227,18 +226,18 @@ HTML-тесты:
 - Регистрация с уже существующим username - отказ
 
 API-тесты
-- DELETE /api/profiles/<id>/ аноним -> 403/401
-- GET /api/posts/ -> 200, в ответе results
-- POST /api/posts/ аноним -> 403/401 
-- POST /api/posts/ аутентифицированный -> 201, количество постов +1
-- GET /api/search/ → 200; ?title=Test14&author= → count=1, results[0].title == "test14"; ?title=Test → count=15, len(results)=5, пост без совпадения не в результатах; ?author=user1 → count=1, автор в результатах
-- PUT /api/profiles/<id>/ владельцем -> 200, about_self изменен, чужой не затронут
-- PUT /api/profiles/<id>/ чужим пользователем → 403
-- PUT /api/posts/<id>/ чужим -> 403; своим -> 200, теги/заголовок обновлены; GET чужого поста анонимом и аутентифицированным -> 200
-- POST /api/comments/ с author=other_user -> 201, но author в ответе = текущий пользователь
-- POST /api/posts/ с полями под ограничениями -> 400
-- POST /api/votes/ value=L -> 201, голос добавлен; повтор value=L -> 204, голос удален; value=D -> 201, голос добавлен; смена на L -> 200, голос обновлен; L = 1, D = -1
-- GET /api/posts/11111/ -> 404
+- `DELETE /api/profiles/<id>/` аноним -> 403/401
+- `GET /api/posts/` -> 200, в ответе results
+- `POST /api/posts/` аноним -> 403/401 
+- `POST /api/posts/` аутентифицированный -> 201, количество постов +1
+- `GET /api/search/` → 200; ?title=Test14&author= → count=1, results[0].title == "test14"; ?title=Test → count=15, len(results)=5, пост без совпадения не в результатах; ?author=user1 → count=1, автор в результатах
+- `PUT /api/profiles/<id>/` владельцем -> 200, about_self изменен, чужой не затронут
+- `PUT /api/profiles/<id>/` чужим пользователем → 403
+- `PUT /api/posts/<id>/` чужим -> 403; своим -> 200, теги/заголовок обновлены; GET чужого поста анонимом и аутентифицированным -> 200
+- `POST /api/comments/` с author=other_user -> 201, но author в ответе = текущий пользователь
+- `POST /api/posts/` с полями под ограничениями -> 400
+- `POST /api/votes/` value=L -> 201, голос добавлен; повтор value=L -> 204, голос удален; value=D -> 201, голос добавлен; смена на L -> 200, голос обновлен; L = 1, D = -1
+- `GET /api/posts/11111/` -> 404
 
 Тесты находятся в приложении core в директории tests.
 
