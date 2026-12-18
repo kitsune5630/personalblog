@@ -10,8 +10,8 @@ class ProfileListAPIView(APIView):
     """
     API списка апрофилей
     
-    get(): получения списка всех профилей
-    post(): создание профиля текущего пользователя (если по какой-то причине отсутствует)
+    GET  получения пагинированного списка
+    POST создание профиля текущего пользователя, если есть, то 409
     """
     serializer_class = ProfileSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
@@ -55,13 +55,9 @@ class ProfileListAPIView(APIView):
 
 class ProfileDetailAPIView(APIView):
     """
-    API для каждого профиля
-    get_object(): получение объекта, если существует
-    get(): GET запрос на получение обхекта
-    put(): PUT запрос обновления всего объекта
-    patch(): PATCH запрос на частичное
-    delete(): удаление объекта (пока доступно самому юзеру)
+    Детали профиля по pk
 
+    Изменение и удаление - только владелец
     """
     serializer_class = ProfileSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]

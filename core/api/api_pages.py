@@ -8,8 +8,15 @@ from rest_framework.pagination import PageNumberPagination
 class SearchAPIView(APIView):
     """
     API для поиска
-    get_queryset(): получение списка обьектов модели PostsModel
-    get(): GET запрос на поиск /?
+
+    GET /api/search/?title=...&author=...&tag=...
+    
+    Params (все опциональны):
+        title - подстрока в заголовоке (поиск вхождения в заголовке)
+        author - автор, username
+        tag - тег; передать можно несколько, возврат постов с имеющимися
+        этими всеми тегами
+    Ответ пагинирован
     """
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
     def get_queryset(self):

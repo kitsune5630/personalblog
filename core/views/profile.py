@@ -3,12 +3,10 @@ from core.forms import ProfileCreationForm
 from core.models import PostsModel, ProfileModel
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
-# Create your views here.
+
 @login_required
 def profile_edit(request):
-    """
-    Создание профиля пользователя
-    """
+    """Редактирование профиля пользователя"""
     # if hasattr(request.user, 'profile'):
     #     return redirect('home')
     profile, created = ProfileModel.objects.get_or_create(
@@ -36,9 +34,7 @@ def profile_edit(request):
     return render(request, "profile/profile_create.html", {"profile_form": profile_form})
 
 def profile_user(request, slug):
-    """
-    Профиль пользователя
-    """
+    """Профиль пользователя"""
     profile = get_object_or_404(ProfileModel, slug=slug)
     profile_user = profile.user
     posts = (

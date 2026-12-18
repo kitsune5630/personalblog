@@ -14,9 +14,7 @@ from django.db.models import Sum
 #     ...
 
 def post_detail(request, slug):
-    """
-    Детали поста
-    """
+    """Страница с деталями публикации"""
     # post = get_object_or_404(PostsModel, slug=slug)
 
     post = get_object_or_404(
@@ -57,9 +55,7 @@ def post_detail(request, slug):
 
 @login_required
 def post_edit(request, slug):
-    """
-    Редактирование поста
-    """
+    """Редактирование публикации"""
     
     post = get_object_or_404(PostsModel, slug=slug)
 
@@ -96,9 +92,7 @@ def post_edit(request, slug):
 
 @login_required
 def post_create(request):
-    """
-    Создание поста
-    """
+    """Создание публикации"""
     if request.method == "POST":
         post_createform = PostCreationForm(request.POST)
         if post_createform.is_valid():
@@ -122,17 +116,16 @@ def post_create(request):
     context = {"form": post_createform }
     return render(request, "posts/post_create.html", context=context)
 
-def success_post_create(request):
-    """
-    Успешное создание поста
-    """
-    return render(request, "posts/success_post_create.html")
+# def success_post_create(request):
+#     """Успешное создание публикации"""
+#     return render(request, "posts/success_post_create.html")
 
 # быть залогиненным
 @login_required
 # онли POST запросы
 @require_POST
 def vote_post(request, slug: str):
+    """Триггер на выставление рейтинга посту пользователем (+1 или -1 сейчас)"""
     post = get_object_or_404(
         PostsModel.objects.all(),
         slug=slug
