@@ -8,10 +8,6 @@ from django.db.models import Q, Sum
 from django.conf import settings
 
 def home(request):
-    """
-    Поведение при запроса начальной (главной) страницы
-    На данный момент заглушка (пустая)
-    """
     context = {
         "count_users": User.objects.count(),
         "count_posts": PostsModel.objects.count(),
@@ -19,9 +15,7 @@ def home(request):
     return render(request, "home.html", context=context)
 
 def posts(request):
-    """
-    Страница со всеми имеющимися постами
-    """
+    """Страница со всеми имеющимися публикациями"""
     posts_list = (
         PostsModel.objects
             .select_related("author", "author__profile")
@@ -35,9 +29,7 @@ def posts(request):
     return render(request, "pages/posts.html", context=context)
 
 def all_users(request):
-    """
-    Страница со всеми юзерами без админов
-    """
+    """Страница со всеми юзерами"""
     all_users_list = (
         User.objects
             .filter(is_superuser=False)
@@ -51,9 +43,7 @@ def all_users(request):
     return render(request, "pages/all_users.html", context=context)
 
 def search(request):
-    """
-    поиск по одному или несколько тегов
-    """
+    """Поиск по тексту в заголовке, автору и/ли одному или несколько тегов"""
     search_form = SearchForm(request.GET or None)
     results = PostsModel.objects.none()
     is_search = bool(request.GET)
@@ -88,18 +78,19 @@ def search(request):
     return render(request, 'pages/search.html', context)
 
 def about(request):
-    """
-    Поведение запроса страницы "Информация" / "Обо мне" (название пока первое)
-    """
+    """Статичная страница с информацией "обо мне" """
     try:
         # with open((Path(__file__).parent.parent) / 'static/json/about.json', 'r', encoding="UTF-8") as f:
-        with open(settings.BASE_DIR / "core" / "static" / "json" / "about.json") as f:
+        with open(
+            settings.BASE_DIR / "core" / "static" / "json" / "about.json"
+        ) as f:
             context = json.load(f)
     except FileNotFoundError:
         context = {}
     return render(request, "pages/about.html", context=context)
 
 def tag_detail(request, slug):
+    """Страница с деталями тега"""
     tag = get_object_or_404 (
         TagsModel, slug=slug
     )

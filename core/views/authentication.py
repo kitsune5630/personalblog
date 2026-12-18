@@ -5,10 +5,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.conf import settings
 
 def registration(request):
-    """
-    Поведение при запросе страницы "Регистрация"
-    добавлена таблица для юзера с уникальными полями
-    """
+    """Регистрация пользователя через стандартную модель User"""
     if request.method == "POST":
         user_registrationform = CustomUserCreationform(request.POST)
         if user_registrationform.is_valid():
@@ -21,6 +18,7 @@ def registration(request):
     return render(request, "registration/registration.html", context=context)
 
 def login_view(request):
+    """Страница с входом/аутентификацией пользователя"""
     form = CustomAuthenticationForm(data=request.POST or None)
     next_url = request.POST.get("next") or request.GET.get("next") or ""
 
@@ -41,6 +39,11 @@ def login_view(request):
                 return redirect(settings.LOGIN_REDIRECT_URL)
     return render(request, "registration/login.html", {'form': form, 'next': next_url})
 
+# def success_login(request):
+#     """
+#     Вывод страницы при успешном входе
+#     """
+#     return render(request, "registration/success_login.html")
 
 # class MyLoginView(LoginView):
 #     """
@@ -48,9 +51,3 @@ def login_view(request):
 #     """
 #     template_name = 'registration/login.html'
 #     authentication_form = CustomAuthenticationForm 
-
-def success_login(request):
-    """
-    Вывод страницы при успешном входе
-    """
-    return render(request, "registration/success_login.html")

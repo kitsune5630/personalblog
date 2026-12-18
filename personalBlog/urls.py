@@ -30,7 +30,7 @@ urlpatterns = [
 
     path('accounts/login/', views.login_view, name='login'),
     path('accounts/', include('django.contrib.auth.urls')),
-    path("login/success/", views.success_login, name='success_login'),
+    # path("login/success/", views.success_login, name='success_login'),
 
     # регистрация
     path("signup/", views.registration, name="registration"),
@@ -38,7 +38,7 @@ urlpatterns = [
     # страница с постами + сам пост + создание поста
     path("posts/", views.posts, name='posts'),
     path("post/create/", views.post_create, name="post_create"),
-    path("post/success_post_create/", views.success_post_create, name="success_post_create"),
+    # path("post/success_post_create/", views.success_post_create, name="success_post_create"),
     path("post/edit/<slug:slug>/", views.post_edit, name="post_edit"),
     # # комменты - привязано к посту, под постом
     # path("post/<slug:slug>/comment/", views.post_comment, name="post_comment"), 
