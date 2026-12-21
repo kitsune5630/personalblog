@@ -1,12 +1,13 @@
 from django.contrib import messages
-from core.forms import PostCreationForm, CommentForm
-from core.models import PostsModel, TagsModel, VoteModel
-from django.utils import timezone
-from django.shortcuts import render, redirect, get_object_or_404
-from django.core.exceptions import PermissionDenied, BadRequest
 from django.contrib.auth.decorators import login_required
-from django.views.decorators.http import require_POST
+from django.core.exceptions import BadRequest, PermissionDenied
 from django.db.models import Sum
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_POST
+
+from core.forms import CommentForm, PostCreationForm
+from core.models import PostsModel, TagsModel, VoteModel
 
 # альтернатива для #if not request.user...
 # @login_required
@@ -45,8 +46,8 @@ def post_detail(request, slug):
     else:
         comment_form = CommentForm()
     context = {
-        "post": post, 
-        "comments": comments, 
+        "post": post,
+        "comments": comments,
         "comment_form":comment_form
     }
     return render(request, "posts/post_detail.html", context=context)
@@ -56,7 +57,7 @@ def post_detail(request, slug):
 @login_required
 def post_edit(request, slug):
     """Редактирование публикации"""
-    
+
     post = get_object_or_404(PostsModel, slug=slug)
 
     if post.author != request.user:
@@ -107,7 +108,7 @@ def post_create(request):
                 tag_names = tags_string.split()
                 for tag_name in tag_names:
                     tag, created = TagsModel.objects.get_or_create(name=tag_name)
-                    
+
                     post.tags.add(tag)
             messages.success(request, "Пост успешно создан!")
             return redirect("post_detail", slug=post.slug)
@@ -135,11 +136,11 @@ def vote_post(request, slug: str):
     # валидация на стороне сервера
     try:
         new_value = int(request.POST.get("value"))
-    except (TypeError, ValueError):
-        raise BadRequest("invalid value")
+    except (TypeError, ValueError) as exc:
+        raise BadRequest("invalid value") from exc
     if new_value not in (VoteModel.L, VoteModel.D):
         raise BadRequest("invalid value")
-    
+
     vote = VoteModel.objects.filter(user=request.user, post=post).first()
     if vote and vote.value == new_value:
         vote.delete()

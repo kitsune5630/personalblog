@@ -1,8 +1,10 @@
-from core.forms import CustomAuthenticationForm, CustomUserCreationform
-from django.contrib.auth import authenticate, login
-from django.shortcuts import render, redirect, get_object_or_404
-from django.utils.http import url_has_allowed_host_and_scheme
 from django.conf import settings
+from django.contrib.auth import authenticate, login
+from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+
+from core.forms import CustomAuthenticationForm, CustomUserCreationform
+
 
 def registration(request):
     """Регистрация пользователя через стандартную модель User"""
@@ -50,4 +52,4 @@ def login_view(request):
 #     Кастом логин вьюха
 #     """
 #     template_name = 'registration/login.html'
-#     authentication_form = CustomAuthenticationForm 
+#     authentication_form = CustomAuthenticationForm

@@ -15,17 +15,18 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path, include
-from core import views
 from django.shortcuts import render
+from django.urls import include, path
+
+from core import views
 
 admin.site.has_permission = lambda request: request.user.is_active and request.user.is_superuser
 
 urlpatterns = [
-    path("admin/", admin.site.urls), 
+    path("admin/", admin.site.urls),
     path("", views.home, name='home'),
     # редирект на posts/ но пока сойдет
-    path("api/auth/", include("rest_framework.urls")),  
+    path("api/auth/", include("rest_framework.urls")),
     path("api/", include("core.api_urls")),
 
     path('accounts/login/', views.login_view, name='login'),
@@ -41,7 +42,7 @@ urlpatterns = [
     # path("post/success_post_create/", views.success_post_create, name="success_post_create"),
     path("post/edit/<slug:slug>/", views.post_edit, name="post_edit"),
     # # комменты - привязано к посту, под постом
-    # path("post/<slug:slug>/comment/", views.post_comment, name="post_comment"), 
+    # path("post/<slug:slug>/comment/", views.post_comment, name="post_comment"),
     # путь к посту с именем (заголовок поста, пока онли англ. -> переделать на все языки)
     # path("post/<int:pk>/", views.post_detail, name="post_detail"),
     path("post/<slug:slug>/vote/", views.vote_post, name="vote_post"),

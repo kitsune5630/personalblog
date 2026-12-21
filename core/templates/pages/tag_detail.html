@@ -23,7 +23,7 @@
     </p>
     <p>Теги поста:
         {% for post_tag in post.tags.all %}
-            <a href="{% url 'tag_detail' slug=post_tag.slug}">{{ post_tag.name }}</a>
+            <a href="{% url 'tag_detail' slug=post_tag.slug %}">{{ post_tag.name }}</a>
         {% endfor %}
     </p>
     <p>Заголовок:

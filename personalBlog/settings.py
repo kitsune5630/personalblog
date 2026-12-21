@@ -52,14 +52,14 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    
+
 ]
 
-# LOGGING = {
-#     'version': 1,
-#     'handlers': {'console': {'class': 'logging.StreamHandler'}},
-#     'loggers': {'django.db.backends': {'handlers': ['console'], 'level': 'DEBUG'}},
-# }
+LOGGING = {
+    'version': 1,
+    'handlers': {'console': {'class': 'logging.StreamHandler'}},
+    'loggers': {'django.db.backends': {'handlers': ['console'], 'level': 'DEBUG'}},
+}
 
 ROOT_URLCONF = 'personalBlog.urls'
 
@@ -151,7 +151,7 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 STATICFILES_DIRS = [
-    BASE_DIR / "core" / "static", 
+    BASE_DIR / "core" / "static",
     ]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'

@@ -1,7 +1,9 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
-from .models import CommentModel, PostsModel, TagsModel
+
+from .models import CommentModel, TagsModel
+
 
 class CustomUserCreationform(UserCreationForm):
     """
@@ -30,14 +32,14 @@ class CustomAuthenticationForm(AuthenticationForm):
     Изменение данных уже существующих полей формы AuthenticationForm
     """
     username = forms.CharField(
-        label="Пользователь", 
+        label="Пользователь",
         widget=forms.TextInput(attrs={'autofocus': True}),
         help_text="Введите имя пользователя",
     )
     password = forms.CharField(
-        label="Пароль", 
+        label="Пароль",
         widget=forms.PasswordInput,
-        help_text="Введите пароль", 
+        help_text="Введите пароль",
     )
 
 class PostCreationForm(forms.Form):
@@ -55,15 +57,15 @@ class PostCreationForm(forms.Form):
     )
 
     tags_input = forms.CharField(
-        required=False, 
-        label="Теги", 
+        required=False,
+        label="Теги",
         help_text="Введите теги через пробел",
         widget=forms.TextInput(attrs={'placeholder': 'новый тег'})
     )
 
     # class Meta:
     #     model = PostsModel
-    #     fields = ['title', 'text'] 
+    #     fields = ['title', 'text']
 
 class ProfileCreationForm(forms.Form):
     """
@@ -81,7 +83,7 @@ class ProfileCreationForm(forms.Form):
     )
     about_self = forms.CharField(
         max_length=1000, label="О себе",
-        help_text="Напишите о себе", required=False, 
+        help_text="Напишите о себе", required=False,
         widget=forms.Textarea,
     )
 
