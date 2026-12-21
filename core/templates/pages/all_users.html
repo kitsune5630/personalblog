@@ -15,9 +15,13 @@
 
     <div class="user-preview">
         <span class="user-meta">Пользователь: </span><br>
+        {% if user.profile.slug %}
         <a href="{% url 'profile_user' slug=user.profile.slug %}" class="user-link">
             {{ user.username}}
         </a>
+        {% else %}
+            {{ user.username }}
+        {% endif %}
     </div>
     {% empty %}
         <p>Пусто и груcтно</p>

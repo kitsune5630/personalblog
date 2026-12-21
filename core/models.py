@@ -44,7 +44,8 @@ class TagsModel(models.Model):
             # self.slug = slugify(self.title)
         super().save(*args, **kwargs)
 
-    def __str__(self): return self.name
+    def __str__(self): 
+        return f"Имя тега: {self.name}"
 
 class PostsModel(models.Model):
     """
@@ -143,11 +144,11 @@ class ProfileModel(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             latin_title = translit(self.user.username, language_code="ru", reversed=True)
-            base_slug = slugify(latin_title)
+            base_slug = slugify(latin_title) or str(self.user.pk)
 
             slug = base_slug
             counter = 1
-
+            
             while True:
                 self.slug = slug
                 try:
