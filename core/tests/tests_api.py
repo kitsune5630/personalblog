@@ -178,13 +178,13 @@ class ProfileAPITest(APITestCase):
             username="wronguser", password="password1"
         )
         response = self.client.post(url,
-            {'text': test_text, 'post': self.post.id, 'author': other_user.id},
+            {'text': test_text, 'post': self.post.id, 'author': other_user.username},
             format='json'
         )
 
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         user_id = response.data['author']
-        self.assertNotEqual(other_user.id, user_id)
+        self.assertNotEqual(other_user.username, user_id)
 
         comment = self.post.comments.get(text=test_text)
         self.assertEqual(comment.text, test_text)

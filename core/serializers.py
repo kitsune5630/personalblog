@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from .models import CommentModel, PostsModel, ProfileModel, TagsModel, VoteModel
-
+from django.contrib.auth.models import User
 
 class PostSerializer(serializers.ModelSerializer):
     tags = serializers.SlugRelatedField(
@@ -18,6 +18,9 @@ class PostSerializer(serializers.ModelSerializer):
         read_only_fields = ['author', 'created_at', "slug"]
 
 class CommentSerializer(serializers.ModelSerializer):
+    author = serializers.SlugRelatedField(
+        slug_field="username", queryset=User.objects.all()
+    )
     class Meta:
         model = CommentModel
         fields = ["id", "post", "author", "text", "created_at"]
