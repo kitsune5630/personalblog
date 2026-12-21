@@ -1,8 +1,7 @@
 from rest_framework import serializers
-from .models import (
-        PostsModel, CommentModel, TagsModel, 
-        ProfileModel, VoteModel
-    )
+
+from .models import CommentModel, PostsModel, ProfileModel, TagsModel, VoteModel
+
 
 class PostSerializer(serializers.ModelSerializer):
     tags = serializers.SlugRelatedField(

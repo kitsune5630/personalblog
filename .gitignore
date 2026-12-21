@@ -12,3 +12,5 @@ Plan.md
 sqlite3.exe
 staticfiles/
 db.sqlite3
+ruff-errors.txt
+.ruff_cache

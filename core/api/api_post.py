@@ -1,11 +1,10 @@
-from rest_framework import viewsets, permissions, status
-from core.models import PostsModel, CommentModel, TagsModel, VoteModel
-from core.serializers import (
-        PostSerializer, CommentSerializer, TagSerializer, VoteSerializer
-    )
-from rest_framework.views import APIView
-from rest_framework.response import Response
+from rest_framework import permissions, status, viewsets
 from rest_framework.pagination import PageNumberPagination
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from core.models import CommentModel, PostsModel, TagsModel, VoteModel
+from core.serializers import CommentSerializer, PostSerializer, TagSerializer, VoteSerializer
 
 
 class IsOwnerOrAdmin(permissions.BasePermission):
@@ -56,11 +55,11 @@ class VoteAPIView(APIView):
 
     def get(self, request):
         votes = VoteModel.objects.filter(user=request.user)
-        
+
         paginator = PageNumberPagination()
         paginator.page_size = 5
         page = paginator.paginate_queryset(votes, request, view=self)
-        self.paginator = paginator   
+        self.paginator = paginator
 
         serializer = VoteSerializer(page, many=True)
         return paginator.get_paginated_response(serializer.data)
@@ -83,4 +82,4 @@ class VoteAPIView(APIView):
             else:
                 new_vote = VoteModel.objects.create(user=request.user, post=post, value=new_value)
                 return Response(VoteSerializer(new_vote).data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)    
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)

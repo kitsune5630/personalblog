@@ -1,20 +1,22 @@
+from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse
-from core.models import PostsModel, VoteModel
-from django.contrib.auth.models import User
 from rest_framework import status
+
+from core.models import PostsModel, VoteModel
+
 
 class PostsViewTest(TestCase):
     #def setUp - перед каждым тестом
     #def setUpTestData - единожды
-    
+
     def setUp(self):
         self.user = User.objects.create_user(
             username="user1", password="password1"
         )
         self.post = PostsModel.objects.create(
             title='SetupPost', text='SetupPost'
-        )     
+        )
 
     def test_posts_page_open(self):
         response = self.client.get(reverse('posts'))
@@ -43,13 +45,14 @@ class PostsViewTest(TestCase):
 
     def test_succesfull_registration_and_login(self):
         data = {
-            "username": "test_user", 
-            "password1": "test_password", 
-            "password2": "test_password", 
+            "username": "test_user",
+            "password1": "test_password",
+            "password2": "test_password",
             "email":"email@email.com"
         }
         before_users = User.objects.count()
-        response = self.client.post(reverse("registration"), data)
+        # response = self.client.post(reverse("registration"), data)
+        self.client.post(reverse("registration"), data)
         self.assertEqual(User.objects.count(), before_users + 1)
 
         self.client.logout()
@@ -61,8 +64,8 @@ class PostsViewTest(TestCase):
         response2 = self.client.post(reverse("login"), data2, follow=False)
         user = User.objects.get(username="test_user")
         self.assertEqual(response2.wsgi_request.user, user)
-        self.assertEqual(response2.status_code, 302) 
-        self.assertTrue(response2.wsgi_request.user.is_authenticated) 
+        self.assertEqual(response2.status_code, 302)
+        self.assertTrue(response2.wsgi_request.user.is_authenticated)
 
     def test_search(self):
         for i in range(15):
@@ -125,13 +128,15 @@ class PostsViewTest(TestCase):
         self.client.force_login(self.user)
 
         url = reverse('profile_edit')
-        response = self.client.post(url, 
+        # response = self.client.post(url,
+        #     {'about_self': '1234567890', "slug": "abcde12345"}
+        # )
+        self.client.post(url,
             {'about_self': '1234567890', "slug": "abcde12345"}
         )
-        
         self.user.profile.refresh_from_db()
         other_user.profile.refresh_from_db()
-        
+
         self.assertEqual(self.user.profile.about_self, "1234567890")
         self.assertEqual(other_user_about, other_user.profile.about_self)
 
@@ -140,7 +145,7 @@ class PostsViewTest(TestCase):
 
         other_user = User.objects.create_user(username='other', password='other1')
         other_post = PostsModel.objects.create(title='Other post', author=other_user, text="wowowwowow")
-        
+
         url = reverse("post_edit", kwargs={"slug": other_post.slug})
         response_anon = self.client.get(url)
         self.assertEqual(response_anon.status_code, status.HTTP_302_FOUND)
@@ -237,14 +242,14 @@ class PostsViewTest(TestCase):
     def test_registration_with_existed_username(self):
         url = reverse('registration')
         data = {
-            "username": "user1", 
-            "password1": "test_password", 
-            "password2": "test_password", 
+            "username": "user1",
+            "password1": "test_password",
+            "password2": "test_password",
             "email":"email@email.com"
         }
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(User.objects.count(), 1)    
+        self.assertEqual(User.objects.count(), 1)
 """
 1. Проверка открытия списка (постов) +
 2. Проверка отказа в создании поста аноном (+)
@@ -257,7 +262,7 @@ class PostsViewTest(TestCase):
 9. Некорректных входных данных. +
 10. Повторного голосования. +
 11. Несуществующих slug. +
-12. Повторной регистрации с существующим email, 
+12. Повторной регистрации с существующим email,
     если email должен быть уникальным. + email на username
 
 """

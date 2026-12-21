@@ -1,11 +1,14 @@
-from django.shortcuts import render, get_object_or_404
-from django.core.paginator import Paginator
-from django.contrib.auth.models import User
-from core.models import PostsModel, TagsModel
 import json
-from core.forms import SearchForm
-from django.db.models import Q, Sum
+
 from django.conf import settings
+from django.contrib.auth.models import User
+from django.core.paginator import Paginator
+from django.db.models import Q, Sum
+from django.shortcuts import get_object_or_404, render
+
+from core.forms import SearchForm
+from core.models import PostsModel, TagsModel
+
 
 def home(request):
     context = {

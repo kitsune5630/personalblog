@@ -1,18 +1,20 @@
-from rest_framework.test import APITestCase
-from rest_framework import status
-from django.urls import reverse
 from django.contrib.auth.models import User
-from core.models import PostsModel, VoteModel, ProfileModel, TagsModel
+from django.urls import reverse
+from rest_framework import status
+from rest_framework.test import APITestCase
+
+from core.models import PostsModel, TagsModel, VoteModel
+
 
 class ProfileAPITest(APITestCase):
-    
+
     def setUp(self):
         self.user = User.objects.create_user(
             username="user1", password="password1"
         )
         self.post = PostsModel.objects.create(
             title='SetupPost', text='SetupPost'
-        ) 
+        )
         self.tag = TagsModel.objects.create(
             name="tag1"
         )
@@ -31,7 +33,7 @@ class ProfileAPITest(APITestCase):
     def test_anon_cant_create(self):
         url = reverse('posts-list')
         response = self.client.post(url, {"title": "text1", "text":"text5text5"}, format='json')
-        self.assertIn(response.status_code, 
+        self.assertIn(response.status_code,
             [status.HTTP_403_FORBIDDEN, status.HTTP_401_UNAUTHORIZED]
         )
 
@@ -50,7 +52,7 @@ class ProfileAPITest(APITestCase):
             PostsModel.objects.create(title=f'test{i}', text='test1')
 
         response = self.client.get(
-            reverse('search'), 
+            reverse('search'),
             {"title": 'Test14', "author": ""}
         )
         self.assertEqual(response.status_code, status.HTTP_200_OK)
@@ -75,13 +77,13 @@ class ProfileAPITest(APITestCase):
             title='AuthorTest', author=self.user, text='asd'
         )
         response3 = self.client.get(
-            reverse('search'), 
+            reverse('search'),
             {"author": "user1"}
         )
 
         results = response3.data['results']
         result_ids = [item['author'] for item in results]
-        
+
         self.assertIn(post_with_author.author.id, result_ids)
         self.assertEqual(response3.data['count'], 1)
 
@@ -99,7 +101,7 @@ class ProfileAPITest(APITestCase):
             "about_self": "new about self information"
         }, format='json')
         self.assertEqual(response3.status_code, status.HTTP_200_OK)
-        
+
         self.user.profile.refresh_from_db()
         other.profile.refresh_from_db()
         self.assertEqual(self.user.profile.about_self, "new about self information")
@@ -110,10 +112,10 @@ class ProfileAPITest(APITestCase):
         other_user_about = other_user.profile.about_self
         self.client.force_authenticate(other_user)
         url = reverse('profile-details', kwargs={'pk': self.user.profile.id})
-        response = self.client.put(url, 
+        response = self.client.put(url,
             {'about_self': '1234567890'}, format='json'
         )
-        
+
         self.assertEqual(response.status_code, status.HTTP_403_FORBIDDEN)
         other_user.profile.refresh_from_db()
         self.assertEqual(other_user_about, other_user.profile.about_self)
@@ -143,7 +145,7 @@ class ProfileAPITest(APITestCase):
         response_other_get = self.client.get(full_other_url)
         self.assertEqual(response_other_get.status_code, status.HTTP_200_OK)
         #  и редактирования чужого
-        response_other_put = self.client.put(full_other_url, 
+        response_other_put = self.client.put(full_other_url,
             {'title': '111111', 'text':'abcdefghijk'}, format='json'
         )
         self.assertEqual(response_other_put.status_code, status.HTTP_403_FORBIDDEN)
@@ -153,8 +155,8 @@ class ProfileAPITest(APITestCase):
         response_self_get = self.client.get(full_other_url)
         self.assertEqual(response_self_get.status_code, status.HTTP_200_OK)
         #  и редактирования чужого
-        response_self_put = self.client.put(self_url, 
-            {'title': '111111', 'text':'abcdefghijk', 'tags': ['tag1'] }, 
+        response_self_put = self.client.put(self_url,
+            {'title': '111111', 'text':'abcdefghijk', 'tags': ['tag1'] },
             format='json'
         )
         self.assertEqual(response_self_put.status_code, status.HTTP_200_OK)
@@ -175,11 +177,11 @@ class ProfileAPITest(APITestCase):
         other_user = User.objects.create_user(
             username="wronguser", password="password1"
         )
-        response = self.client.post(url, 
-            {'text': test_text, 'post': self.post.id, 'author': other_user.id}, 
+        response = self.client.post(url,
+            {'text': test_text, 'post': self.post.id, 'author': other_user.id},
             format='json'
         )
-        
+
         self.assertEqual(response.status_code, status.HTTP_201_CREATED)
         user_id = response.data['author']
         self.assertNotEqual(other_user.id, user_id)
@@ -204,8 +206,8 @@ class ProfileAPITest(APITestCase):
         response_get = self.client.get(url)
         self.assertEqual(response_get.status_code, status.HTTP_200_OK)
         value1, value_neg1 = VoteModel.L, VoteModel.D
-        
-        response1 = self.client.post(url, 
+
+        response1 = self.client.post(url,
             {'post': self.post.id, 'value': f'{value1}'}, format='json'
         )
         self.assertEqual(response1.status_code, status.HTTP_201_CREATED)
@@ -216,18 +218,18 @@ class ProfileAPITest(APITestCase):
         self.assertEqual(vote.user, self.user)
         self.assertEqual(vote.post, self.post)
 
-        response_same = self.client.post(url, 
+        response_same = self.client.post(url,
             {'post': self.post.id, 'value': f'{value1}'}, format='json'
         )
         self.assertEqual(response_same.status_code, status.HTTP_204_NO_CONTENT)
         self.assertEqual(VoteModel.objects.count(), 0)
 
-        response_1 = self.client.post(url, 
+        response_1 = self.client.post(url,
             {'post': self.post.id, 'value': f'{value_neg1}'}, format='json'
         )
         self.assertEqual(response_1.status_code, status.HTTP_201_CREATED)
         self.assertEqual(VoteModel.objects.count(), 1)
-        
+
         vote = VoteModel.objects.first()
         vote.refresh_from_db()
         self.assertEqual(vote.value, value_neg1)
@@ -254,8 +256,8 @@ class ProfileAPITest(APITestCase):
 6. Редактирование профиля (права доступа - только владелец)
 7. Проверка отказа в редактировании чужого поста (чужой пытается редактировать)
 8. Создание комментария
-9. Некорректных входных данных. 
-10. Повторного голосования. 
-11. Несуществующих slug. 
+9. Некорректных входных данных.
+10. Повторного голосования.
+11. Несуществующих slug.
 
 """

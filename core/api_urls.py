@@ -1,10 +1,9 @@
+from django.urls import path
 from rest_framework.routers import DefaultRouter
-from .api.api_post import (
-    PostViewSet, CommentViewSet, TagsViewSet, VoteAPIView
-)
-from .api.api_profile import ProfileListAPIView, ProfileDetailAPIView
+
 from .api.api_pages import SearchAPIView
-from django.urls import path, include
+from .api.api_post import CommentViewSet, PostViewSet, TagsViewSet, VoteAPIView
+from .api.api_profile import ProfileDetailAPIView, ProfileListAPIView
 
 router = DefaultRouter()
 router.register(r"posts", PostViewSet, basename="posts")

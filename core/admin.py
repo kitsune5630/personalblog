@@ -1,5 +1,6 @@
 from django.contrib import admin
-from .models import PostsModel, CommentModel, ProfileModel
+
+from .models import CommentModel, PostsModel, ProfileModel
 
 # Register your models here.
 

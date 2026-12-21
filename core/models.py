@@ -1,10 +1,9 @@
-from django.db import models, transaction, IntegrityError
-from django.utils.text import slugify
 from django.contrib.auth.models import User
-from django.dispatch import receiver
-from django.db.models.signals import post_save
-from transliterate import translit
 from django.core.validators import MaxLengthValidator
+from django.db import IntegrityError, models, transaction
+from django.utils.text import slugify
+from transliterate import translit
+
 # {
 #     "user": 19,
 #     "phone_number": "2",
@@ -44,7 +43,7 @@ class TagsModel(models.Model):
 
             # self.slug = slugify(self.title)
         super().save(*args, **kwargs)
-    
+
     def __str__(self): return self.name
 
 class PostsModel(models.Model):
@@ -64,6 +63,9 @@ class PostsModel(models.Model):
     changed_at = models.DateTimeField(default=None, null=True, blank=True)
     author = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, related_name="posts")
     tags = models.ManyToManyField(TagsModel, related_name="posts", blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -87,7 +89,6 @@ class PostsModel(models.Model):
             #     counter += 1
             # self.slug = slug
 
-
             # self.slug = slugify(self.title)
         super().save(*args, **kwargs)
 
@@ -96,13 +97,13 @@ class PostsModel(models.Model):
             author_name = self.author.username if self.author else "Anon"
         except User.DoesNotExist:
             author_name = "Anon (deleted)"
-        title = self.title if self.title else "Unknown"
+        # title = self.title if self.title else "Unknown"
         return f'Пост {self.slug} (id={self.id}) от {author_name}'
 
 class CommentModel(models.Model):
     """
     Модель комментов
-    author - автора, post - сам пост по ФК, 
+    author - автора, post - сам пост по ФК,
     text - просто текст, created_at - дата создания
     __str__:
         показ в админке
@@ -131,14 +132,14 @@ class ProfileModel(models.Model):
     about_self - о себе
     """
     user = models.OneToOneField(
-        User, on_delete=models.CASCADE, 
+        User, on_delete=models.CASCADE,
         related_name="profile", verbose_name="Профиль"
     )
     slug = models.SlugField(max_length=100, unique=True, blank=True)
     phone_number = models.CharField(max_length=20, blank=True, null=True)
     telegram = models.CharField(max_length=20, blank=True, null=True)
     about_self = models.CharField(max_length=1000, blank=True, null=True)
-    
+
     def save(self, *args, **kwargs):
         if not self.slug:
             latin_title = translit(self.user.username, language_code="ru", reversed=True)
@@ -190,7 +191,7 @@ class VoteModel(models.Model):
                 name="unique_user_vote"
             )
         ]
-        verbose_name = "Голос" 
+        verbose_name = "Голос"
         verbose_name_plural = "Голоса"
         ordering = ["-created_at"]
 
