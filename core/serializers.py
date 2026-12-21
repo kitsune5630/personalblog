@@ -1,7 +1,7 @@
 from rest_framework import serializers
 
 from .models import CommentModel, PostsModel, ProfileModel, TagsModel, VoteModel
-from django.contrib.auth.models import User
+
 
 class PostSerializer(serializers.ModelSerializer):
     tags = serializers.SlugRelatedField(
@@ -31,7 +31,7 @@ class CommentSerializer(serializers.ModelSerializer):
 
 class TagSerializer(serializers.ModelSerializer):
     posts = serializers.SlugRelatedField(
-        slug_field="slug", 
+        slug_field="slug",
         queryset=PostsModel.objects.select_related("author"),
         many=True
     )

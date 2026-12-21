@@ -44,7 +44,7 @@ class TagsModel(models.Model):
             # self.slug = slugify(self.title)
         super().save(*args, **kwargs)
 
-    def __str__(self): 
+    def __str__(self):
         return f"Имя тега: {self.name}"
 
 class PostsModel(models.Model):
@@ -148,7 +148,7 @@ class ProfileModel(models.Model):
 
             slug = base_slug
             counter = 1
-            
+
             while True:
                 self.slug = slug
                 try:

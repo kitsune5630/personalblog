@@ -63,7 +63,7 @@ class VoteAPIView(APIView):
     def get(self, request):
         votes = (
             VoteModel.objects
-                .filter(user=request.user)                
+                .filter(user=request.user)
                 .select_related("post", "user")
         )
 

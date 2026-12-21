@@ -7,10 +7,11 @@ from rest_framework.views import APIView
 from core.models import ProfileModel
 from core.serializers import ProfileSerializer
 
+
 class IsProfileOwner(permissions.BasePermission):
     def has_object_permission(self, request, view, obj):
         return request.user.is_staff or obj.user == request.user
-    
+
 class ProfileListAPIView(APIView):
     """
     API списка профилей
@@ -81,7 +82,7 @@ class ProfileDetailAPIView(APIView):
         else:
             permission_classes = [IsProfileOwner]
         return [permission() for permission in permission_classes]
-            
+
 
     def get(self, request, pk):
         profile = self.get_object(pk)
