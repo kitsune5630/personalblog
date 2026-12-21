@@ -74,7 +74,7 @@ class VoteSerializer(serializers.ModelSerializer):
         slug_field="username", read_only=True
     )
     post = serializers.SlugRelatedField(
-        slug_field="slug", queryset=PostsModel.objects.all()
+        slug_field="slug", queryset=PostsModel.objects.select_related("author")
     )
 
     class Meta:
