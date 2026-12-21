@@ -54,7 +54,11 @@ class VoteAPIView(APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def get(self, request):
-        votes = VoteModel.objects.filter(user=request.user)
+        votes = (
+            VoteModel.objects
+                .filter(user=request.user)
+                .select_related("post", "user")
+        )
 
         paginator = PageNumberPagination()
         paginator.page_size = 5

@@ -208,7 +208,7 @@ class ProfileAPITest(APITestCase):
         value1, value_neg1 = VoteModel.L, VoteModel.D
 
         response1 = self.client.post(url,
-            {'post': self.post.id, 'value': f'{value1}'}, format='json'
+            {'post': self.post.slug, 'value': f'{value1}'}, format='json'
         )
         self.assertEqual(response1.status_code, status.HTTP_201_CREATED)
         self.assertEqual(VoteModel.objects.count(), 1)
@@ -219,13 +219,13 @@ class ProfileAPITest(APITestCase):
         self.assertEqual(vote.post, self.post)
 
         response_same = self.client.post(url,
-            {'post': self.post.id, 'value': f'{value1}'}, format='json'
+            {'post': self.post.slug, 'value': f'{value1}'}, format='json'
         )
         self.assertEqual(response_same.status_code, status.HTTP_204_NO_CONTENT)
         self.assertEqual(VoteModel.objects.count(), 0)
 
         response_1 = self.client.post(url,
-            {'post': self.post.id, 'value': f'{value_neg1}'}, format='json'
+            {'post': self.post.slug, 'value': f'{value_neg1}'}, format='json'
         )
         self.assertEqual(response_1.status_code, status.HTTP_201_CREATED)
         self.assertEqual(VoteModel.objects.count(), 1)
@@ -237,7 +237,7 @@ class ProfileAPITest(APITestCase):
         self.assertEqual(vote.post, self.post)
 
         response_change = self.client.post(url,
-            {'post': self.post.id, 'value': f'{value1}'}, format='json'
+            {'post': self.post.slug, 'value': f'{value1}'}, format='json'
         )
         self.assertEqual(response_change.status_code, status.HTTP_200_OK)
         self.assertEqual(VoteModel.objects.count(), 1)

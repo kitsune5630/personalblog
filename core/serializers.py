@@ -19,12 +19,12 @@ class PostSerializer(serializers.ModelSerializer):
 
 class CommentSerializer(serializers.ModelSerializer):
     author = serializers.SlugRelatedField(
-        slug_field="username", queryset=User.objects.all()
+        slug_field="username", read_only=True
     )
     class Meta:
         model = CommentModel
         fields = ["id", "post", "author", "text", "created_at"]
-        read_only_fields = ["author", "created_at", "slug"]
+        read_only_fields = ["author", "created_at"]
 
 class TagSerializer(serializers.ModelSerializer):
     class Meta:
@@ -34,8 +34,8 @@ class TagSerializer(serializers.ModelSerializer):
 
 class ProfileSerializer(serializers.Serializer):
     id = serializers.IntegerField(read_only=True)
-    user = serializers.PrimaryKeyRelatedField(
-        read_only=True
+    user = serializers.SlugRelatedField(
+        slug_field="username", read_only=True
     )
     phone_number = serializers.CharField(
         max_length=20, required=False,
@@ -62,6 +62,13 @@ class ProfileSerializer(serializers.Serializer):
         return instance
 
 class VoteSerializer(serializers.ModelSerializer):
+    user = serializers.SlugRelatedField(
+        slug_field="username", read_only=True
+    )
+    post = serializers.SlugRelatedField(
+        slug_field="slug", queryset=PostsModel.objects.all()
+    )
+
     class Meta:
         model = VoteModel
         fields = ['id', 'user', 'post', 'created_at', 'value']
