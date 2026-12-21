@@ -7,7 +7,10 @@ from rest_framework.views import APIView
 from core.models import ProfileModel
 from core.serializers import ProfileSerializer
 
-
+class IsProfileOwner(permissions.BasePermission):
+    def has_object_permission(self, request, view, obj):
+        return request.user.is_staff or obj.user == request.user
+    
 class ProfileListAPIView(APIView):
     """
     API списка профилей
@@ -20,7 +23,9 @@ class ProfileListAPIView(APIView):
 
     def get(self, request):
         profiles = (
-            ProfileModel.objects.all()
+            ProfileModel.objects
+                .select_related("user")
+                .order_by("-id")
         )
 
         paginator = PageNumberPagination()
@@ -70,10 +75,13 @@ class ProfileDetailAPIView(APIView):
         except ProfileModel.DoesNotExist as exc:
             raise Http404 from exc
 
-    # def get_permissions(self):
-    #     if self.request.method == "GET":
-    #         return [IsAuthenticated()]
-    #     return [IsAuthenticatedOrReadOnly()]
+    def get_permissions(self):
+        if self.request.method == "GET":
+            permission_classes = []
+        else:
+            permission_classes = [IsProfileOwner]
+        return [permission() for permission in permission_classes]
+            
 
     def get(self, request, pk):
         profile = self.get_object(pk)

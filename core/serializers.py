@@ -21,12 +21,20 @@ class CommentSerializer(serializers.ModelSerializer):
     author = serializers.SlugRelatedField(
         slug_field="username", read_only=True
     )
+    post = serializers.SlugRelatedField(
+        slug_field="slug", queryset=PostsModel.objects.select_related("author")
+    )
     class Meta:
         model = CommentModel
         fields = ["id", "post", "author", "text", "created_at"]
         read_only_fields = ["author", "created_at"]
 
 class TagSerializer(serializers.ModelSerializer):
+    posts = serializers.SlugRelatedField(
+        slug_field="slug", 
+        queryset=PostsModel.objects.select_related("author"),
+        many=True
+    )
     class Meta:
         model = TagsModel
         fields = ["id", "name", "slug", "posts"]

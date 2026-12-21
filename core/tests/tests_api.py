@@ -1,9 +1,10 @@
 from django.contrib.auth.models import User
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from core.models import PostsModel, TagsModel, VoteModel
+from core.models import CommentModel, PostsModel, TagsModel, VoteModel
 
 
 class ProfileAPITest(APITestCase):
@@ -246,6 +247,25 @@ class ProfileAPITest(APITestCase):
         url = reverse('posts-detail', kwargs={'pk': '11111'})
         response = self.client.get(url)
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+    
+    # def test_comment_list_queries(self):
+    #     from django.db import connection
+    #     for i in range(3):
+    #         CommentModel.objects.create(author=self.user, post=self.post, text=f"text{i}")
+    #     url = reverse("comments-list")
+    #     print("URL:", url)           
+    #     with CaptureQueriesContext(connection) as ctx:
+    #         response = self.client.get(reverse("comments-list"))
+    #     print("STATUS:", response.status_code)    
+    #     print(f"QAAAAAAAAAAAA {len(ctx)}")   # ← вот это N
+    #     for q in ctx:
+    #         print(q["sql"])
+
+    # def test_comment_list_query_count(self):
+    #     for i in range(3):
+    #         CommentModel.objects.create(author=self.user, post=self.post, text=f"text{i}")
+    #     with self.assertNumQueries(2):
+    #         response = self.client.get(reverse("comments-list"))
 
 """
 1. Проверка открытия списка (постов)
