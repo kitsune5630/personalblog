@@ -8,9 +8,11 @@ on:
 
 jobs:
   lint:
-    runs-on: ubuntu-lates
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Ruff install
+        run: pip install ruff
       - name: Run linter
         run: ruff check .
   test:
@@ -43,5 +45,8 @@ jobs:
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_db
         run: python manage.py migrate
-      - run: pip manage.py test core.tests
+      - name: Run tests
+        env:
+          DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_db
+        run python manage.py test core.tests
       
