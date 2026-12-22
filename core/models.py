@@ -45,7 +45,7 @@ class TagsModel(models.Model):
         super().save(*args, **kwargs)
 
     def __str__(self):
-        return f"Имя тега: {self.name}"
+        return f"{self.name}"
 
 class PostsModel(models.Model):
     """
