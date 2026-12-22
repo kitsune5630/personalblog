@@ -48,5 +48,5 @@ jobs:
       - name: Run tests
         env:
           DATABASE_URL: postgres://postgres:postgres@localhost:5432/test_db
-        run python manage.py test core.tests
+        run: python manage.py test core.tests
       
