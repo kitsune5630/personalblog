@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -113,9 +114,9 @@ else:
     DATABASES = {
         'default': {
             'ENGINE': 'django.db.backends.postgresql',
-            "NAME": os.environ.get("POSTGRES_DB", "personalBlog"),
-            "USER": os.environ.get("POSTGRES_USER", "kitsune"),
-            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "3741"),
+            "NAME": os.environ.get("POSTGRES_DB", "postgres"),
+            "USER": os.environ.get("POSTGRES_USER", "postgres"),
+            "PASSWORD": os.environ.get("POSTGRES_PASSWORD", "postgres"),
             "HOST": os.environ.get("POSTGRES_HOST", "127.0.0.1"),
             "PORT": os.environ.get("POSTGRES_PORT", "5432"),
         }
@@ -150,7 +151,7 @@ AUTH_PASSWORD_VALIDATORS = [
     },
 ]
 CSRF_TRUSTED_ORIGINS = (
-    os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") 
+    os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",")
         if os.environ.get("CSRF_TRUSTED_ORIGINS") else []
 )
 
