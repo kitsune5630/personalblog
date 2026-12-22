@@ -49,6 +49,8 @@ jobs:
           POSTGRES_HOST: localhost
           POSTGRES_PORT: 5432
         run: python manage.py migrate
+      - name: Run collectstatic
+        run: python manage.py collectstatic
       - name: Run tests
         env:
           POSTGRES_DB: test_db
