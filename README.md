@@ -79,7 +79,7 @@ start http://localhost:8000/
 | Переменная | Назначение | Значение по умолчанию |
 | :--- | :--- | :--- |
 | `DJANGO_SECRET_KEY` | Секретный ключ Django | дефолт для разработки |
-| `DJANGO_DEBUG` | Режим отладки | `True` |
+| `DEBUG_DJANGO` | Режим отладки | `True` |
 | `ALLOWED_HOSTS` | Разрешенные хосты (через запятую) | `127.0.0.1,localhost` |
 | `POSTGRES_DB` | Имя БД Postgres | `postgres` |
 | `POSTGRES_USER` | Пользователь БД | `postgres` |
@@ -95,7 +95,7 @@ start http://localhost:8000/
 ```env
 # значения ниже - пример. Укажите свои или оставьте дефолтные
 DJANGO_SECRET_KEY=some-secret-key
-DJANGO_DEBUG=True
+DEBUG_DJANGO=True
 ALLOWED_HOSTS=127.0.0.1,localhost
 POSTGRES_DB=personalBlog
 POSTGRES_USER=owner
