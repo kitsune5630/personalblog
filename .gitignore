@@ -15,3 +15,6 @@ db.sqlite3
 ruff-errors.txt
 .ruff_cache
 .env
+venv_312
+venv_test
+.vscode/

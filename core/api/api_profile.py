@@ -72,9 +72,11 @@ class ProfileDetailAPIView(APIView):
 
     def get_object(self, pk):
         try:
-            return ProfileModel.objects.get(pk=pk)
+            obj = ProfileModel.objects.get(pk=pk)
         except ProfileModel.DoesNotExist as exc:
             raise Http404 from exc
+        self.check_object_permissions(self.request, obj)
+        return obj
 
     def get_permissions(self):
         if self.request.method == "GET":
@@ -83,7 +85,6 @@ class ProfileDetailAPIView(APIView):
             permission_classes = [IsProfileOwner]
         return [permission() for permission in permission_classes]
 
-
     def get(self, request, pk):
         profile = self.get_object(pk)
         serializer = ProfileSerializer(profile)
@@ -91,8 +92,8 @@ class ProfileDetailAPIView(APIView):
 
     def put(self, request, pk):
         profile = self.get_object(pk)
-        if profile.user != request.user:
-            return Response(status=status.HTTP_403_FORBIDDEN)
+        # if profile.user != request.user:
+            # return Response(status=status.HTTP_403_FORBIDDEN)
         serializer = ProfileSerializer(profile, data=request.data, partial=False)
         if serializer.is_valid():
             serializer.save()
@@ -101,8 +102,8 @@ class ProfileDetailAPIView(APIView):
 
     def patch(self, request, pk):
         profile = self.get_object(pk)
-        if profile.user != request.user:
-            return Response(status=status.HTTP_403_FORBIDDEN)
+        # if profile.user != request.user:
+        #     return Response(status=status.HTTP_403_FORBIDDEN)
         serializer = ProfileSerializer(profile, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
@@ -111,7 +112,7 @@ class ProfileDetailAPIView(APIView):
 
     def delete(self, request, pk):
         profile = self.get_object(pk)
-        if profile.user != request.user:
-            return Response(status=status.HTTP_403_FORBIDDEN)
+        # if profile.user != request.user:
+        #     return Response(status=status.HTTP_403_FORBIDDEN)
         profile.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
