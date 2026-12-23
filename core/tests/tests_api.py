@@ -155,7 +155,7 @@ class ProfileAPITest(APITestCase):
 
         # попытка доступа
         self_url = reverse("posts-detail", kwargs={"pk": self_post.id})
-        response_self_get = self.client.get(full_other_url)
+        response_self_get = self.client.get(self_url)
         self.assertEqual(response_self_get.status_code, status.HTTP_200_OK)
         #  и редактирования чужого
         response_self_put = self.client.put(self_url,
