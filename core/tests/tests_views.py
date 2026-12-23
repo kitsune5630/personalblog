@@ -131,9 +131,10 @@ class PostsViewTest(TestCase):
         # response = self.client.post(url,
         #     {'about_self': '1234567890', "slug": "abcde12345"}
         # )
-        self.client.post(url,
+        response = self.client.post(url,
             {'about_self': '1234567890', "slug": "abcde12345"}
         )
+        self.assertEqual(response.status_code, status.HTTP_302_FOUND)
         self.user.profile.refresh_from_db()
         other_user.profile.refresh_from_db()
 
@@ -240,6 +241,7 @@ class PostsViewTest(TestCase):
         self.assertEqual(response_tag.status_code, status.HTTP_404_NOT_FOUND)
 
     def test_registration_with_existed_username(self):
+        existed_users_b4_post = User.objects.count()
         url = reverse('registration')
         data = {
             "username": "user1",
@@ -249,7 +251,7 @@ class PostsViewTest(TestCase):
         }
         response = self.client.post(url, data)
         self.assertEqual(response.status_code, status.HTTP_200_OK)
-        self.assertEqual(User.objects.count(), 1)
+        self.assertEqual(User.objects.count(), existed_users_b4_post)
 """
 1. Проверка открытия списка (постов) +
 2. Проверка отказа в создании поста аноном (+)
