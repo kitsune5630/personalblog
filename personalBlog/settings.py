@@ -25,8 +25,11 @@ load_dotenv(BASE_DIR / ".env")
 # SECURITY WARNING: keep the secret key used in production secret!
 # SECRET_KEY = 'django-insecure-kkng&)&i*j%bc)m&t-9sds48(gy2q8#1&hrv)dt&y+wwd0br^r'
 SECRET_KEY = os.environ.get(
-    'DJANGO_SECRET_KEY', 'cg#p$g+j9tax!#a3cup@1$8obt2_+&k3q+pmu)5%asj6yjpkag'
+    'DJANGO_SECRET_KEY', 'default_secret_key'
 )
+
+# if not SECRET_KEY:
+#     raise ValueError("DJANGO_SECRET_KEY is not configured")
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get("DEBUG_DJANGO", "False").lower() == "true"
