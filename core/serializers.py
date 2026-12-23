@@ -35,6 +35,7 @@ class TagSerializer(serializers.ModelSerializer):
         queryset=PostsModel.objects.select_related("author"),
         many=True
     )
+    # required=False
     class Meta:
         model = TagsModel
         fields = ["id", "name", "slug", "posts"]
@@ -54,7 +55,7 @@ class ProfileSerializer(serializers.Serializer):
         allow_blank=True, allow_null=True
         )
     about_self = serializers.CharField(
-        max_length=100, required=False,
+        max_length=1000, required=False,
         allow_blank=True, allow_null=True
         )
     slug = serializers.SlugField(read_only=True)
