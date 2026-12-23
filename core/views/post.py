@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import BadRequest, PermissionDenied
+from django.db import transaction
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -67,20 +68,21 @@ def post_edit(request, slug):
     if request.method == "POST":
         post_editform = PostCreationForm(request.POST)
         if post_editform.is_valid():
-            post.tags.clear()
-            # test later \|/
-            # tags = [TagsModel.objects.get_or_create(name=n)[0] for n in tag_names]
-            # post.tags.set(tags)
-            post.title = post_editform.cleaned_data["title"].strip()
-            post.text = post_editform.cleaned_data["text"].strip()
-            post.changed_at = timezone.now()
-            tags_string = post_editform.cleaned_data.get('tags_input', '')
-            if tags_string:
-                tag_names = tags_string.split()
-                for tag_name in tag_names:
-                    tag, created = TagsModel.objects.get_or_create(name=tag_name)
-                    post.tags.add(tag)
-            post.save()
+            with transaction.atomic():
+                post.tags.clear()
+                # test later \|/
+                # tags = [TagsModel.objects.get_or_create(name=n)[0] for n in tag_names]
+                # post.tags.set(tags)
+                post.title = post_editform.cleaned_data["title"].strip()
+                post.text = post_editform.cleaned_data["text"].strip()
+                post.changed_at = timezone.now()
+                tags_string = post_editform.cleaned_data.get('tags_input', '')
+                if tags_string:
+                    tag_names = tags_string.split()
+                    for tag_name in tag_names:
+                        tag, created = TagsModel.objects.get_or_create(name=tag_name)
+                        post.tags.add(tag)
+                post.save()
             return redirect("post_detail", slug=slug)
     else:
         initial_data = {

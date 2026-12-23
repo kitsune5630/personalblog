@@ -21,7 +21,7 @@ class TagsModel(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             latin_name = translit(self.name, language_code="ru", reversed=True)
-            base_slug = slugify(latin_name)
+            base_slug = slugify(latin_name) or 'default_tag'
 
             slug = base_slug
             counter = 1
@@ -71,7 +71,7 @@ class PostsModel(models.Model):
     def save(self, *args, **kwargs):
         if not self.slug:
             latin_title = translit(self.title, language_code="ru", reversed=True)
-            base_slug = slugify(latin_title)
+            base_slug = slugify(latin_title) or 'default_post'
 
             slug = base_slug
             counter = 1
@@ -146,7 +146,7 @@ class ProfileModel(models.Model):
             latin_title = translit(self.user.username, language_code="ru", reversed=True)
             base_slug = slugify(latin_title) or str(self.user.pk)
 
-            slug = base_slug
+            slug = base_slug or 'default_profile'
             counter = 1
 
             while True:
