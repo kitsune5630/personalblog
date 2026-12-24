@@ -12,7 +12,7 @@ from core.models import PostsModel, TagsModel
 
 def home(request):
     context = {
-        "count_users": User.objects.count(),
+        "count_users": User.objects.filter(is_superuser=False).count(),
         "count_posts": PostsModel.objects.count(),
     }
     return render(request, "home.html", context=context)
