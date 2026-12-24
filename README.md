@@ -32,7 +32,7 @@ python -m venv .venv
 # windows
 .venv\Scripts\Activate
 # linux/macOS
-source .venv/bin/Activate
+source .venv/bin/activate
 ```
 3. Установка зависимостей
 ```
@@ -42,7 +42,11 @@ pip install -r requirements.txt
 `cp .env.example .env`
 5. PostgreSQL (локально)
 - Установите PostgreSQL
-- Создайте БД `personalBlog` (через createdb personalBlog или через pgAdmin) и пользователя `postgres` (создается по умолчанию) (или укажите свои в `.env`)
+- Создайте БД `personalBlog` (через `createdb personalBlog` или pgAdmin). Пользователь `postgres` создается по умолчанию. (или укажите свои в `.env`)
+6. Создание администратора (опционально)
+```
+python manage.py createsuperuser
+```
 
 ## Использование
 ### Быстрый старт
@@ -72,7 +76,7 @@ start http://localhost:8000/
 -->
 ## Конфигурация
 
-Проект использует переменные окружения в '.env'
+Проект использует переменные окружения в `.env`
 
 ### Основные переменные
 
@@ -93,7 +97,9 @@ start http://localhost:8000/
 Пример `.env`
 
 ```env
-# значения ниже - пример. Укажите свои или оставьте дефолтные
+# значения ниже - пример. Укажите свои или оставьте дефолтные.
+# в CSRF_TRUSTED_ORIGINS вставить сам сайт для прода
+# CSRF_TRUSTED_ORIGINS=https://example.com
 DJANGO_SECRET_KEY=some-secret-key
 DEBUG_DJANGO=True
 ALLOWED_HOSTS=127.0.0.1,localhost
@@ -106,6 +112,8 @@ USE_SQLITE=0
 DJANGO_SECURE_SSL=False
 CSRF_TRUSTED_ORIGINS=
 ```
+На PythonAnywhere (бесплатный тариф) используется SQLite (USE_SQLITE=1), а локально - PostgreSQL
+
 ## Возможности
 - Аутентификация пользователей - регистрация, авторизация и выход из аккаунта
 - Профили пользователей - профиль, в котором находится введенная пользователем информация (почта (обязательно), телефон/телеграм/о себе), редактирование профиля и публикации данного пользователя
@@ -141,7 +149,7 @@ CSRF_TRUSTED_ORIGINS=
 ### Аутентификация
 
 API использует сессионную аутентификацию (`SessionAuthentication`).
-Аутентификация - через HTML-страницу входа (`/login/`) или Browsable API (`/api/auth/login/`).
+Аутентификация - через HTML-страницу входа (`/accounts/login/`) или Browsable API (`/api/auth/login/`).
 
 Права:
 - Аноним - `GET` публичные ресурсы (посты, комменты, теги, профили, поиск).
@@ -331,15 +339,17 @@ API-тесты
 
 ## Планы по развитию
 
-- Docker-контейнеризация (Dockerfile + docker-compose)
-- Деплой на PythonAnywhere (SQLite)
-- JWT-аутентификация
+- [ ] Docker-контейнеризация (Dockerfile + docker-compose)
+- [x] Деплой на PythonAnywhere (SQLite)
+- [ ] JWT-аутентификация
 
 ## Контакты
 
 Автор - [@kitsune5630](https://github.com/kitsune5630) - kitsune5630@proton.me
 
 Ссылка на проект - https://github.com/kitsune5630/personalblog
+
+Демо сайта: https://lautren.pythonanywhere.com
 
 ## Лицензия
 
