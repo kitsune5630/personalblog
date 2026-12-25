@@ -85,9 +85,9 @@ class ProfileAPITest(APITestCase):
         )
 
         results = response3.data['results']
-        result_ids = [item['author'] for item in results]
+        result_usernames = [item['author'] for item in results]
 
-        self.assertIn(post_with_author.author.id, result_ids)
+        self.assertIn(post_with_author.author.username, result_usernames)
         self.assertEqual(response3.data['count'], 1)
 
     def test_profile_edit_success(self):
