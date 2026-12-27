@@ -32,7 +32,7 @@ python -m venv .venv
 # windows
 .venv\Scripts\Activate
 # linux/macOS
-source .venv/bin/Activate
+source .venv/bin/activate
 ```
 3. Установка зависимостей
 ```
@@ -42,7 +42,11 @@ pip install -r requirements.txt
 `cp .env.example .env`
 5. PostgreSQL (локально)
 - Установите PostgreSQL
-- Создайте БД `personalBlog` (через createdb personalBlog или через pgAdmin) и пользователя `postgres` (создается по умолчанию) (или укажите свои в `.env`)
+- Создайте БД `personalBlog` (через `createdb personalBlog` или pgAdmin). Пользователь `postgres` создается по умолчанию. (или укажите свои в `.env`)
+6. Создание администратора (опционально)
+```
+python manage.py createsuperuser
+```
 
 ## Использование
 ### Быстрый старт
@@ -72,7 +76,7 @@ start http://localhost:8000/
 -->
 ## Конфигурация
 
-Проект использует переменные окружения в '.env'
+Проект использует переменные окружения в `.env`
 
 ### Основные переменные
 
@@ -93,7 +97,9 @@ start http://localhost:8000/
 Пример `.env`
 
 ```env
-# значения ниже - пример. Укажите свои или оставьте дефолтные
+# значения ниже - пример. Укажите свои или оставьте дефолтные.
+# в CSRF_TRUSTED_ORIGINS вставить сам сайт для прода
+# CSRF_TRUSTED_ORIGINS=https://example.com
 DJANGO_SECRET_KEY=some-secret-key
 DEBUG_DJANGO=True
 ALLOWED_HOSTS=127.0.0.1,localhost
@@ -106,6 +112,8 @@ USE_SQLITE=0
 DJANGO_SECURE_SSL=False
 CSRF_TRUSTED_ORIGINS=
 ```
+На PythonAnywhere (бесплатный тариф) используется SQLite (USE_SQLITE=1), а локально - PostgreSQL
+
 ## Возможности
 - Аутентификация пользователей - регистрация, авторизация и выход из аккаунта
 - Профили пользователей - профиль, в котором находится введенная пользователем информация (почта (обязательно), телефон/телеграм/о себе), редактирование профиля и публикации данного пользователя
@@ -141,8 +149,12 @@ CSRF_TRUSTED_ORIGINS=
 ### Аутентификация
 
 API использует сессионную аутентификацию (`SessionAuthentication`).
-Аутентификация - через HTML-страницу входа (`/login/`) или Browsable API (`/api/auth/login/`).
-
+Аутентификация - через HTML-страницу входа (`/accounts/login/`) или Browsable API (`/api/auth/login/`).
+Для доступа через `curl` нужны cookies (`sessionid`, `csrftoken`) и CSRF-TOKEN.
+Через curl:
+1. `curl -s -c cookies.txt http://127.0.0.1:8000/api/auth/login/ > NUL`
+2. `curl -s -b cookies.txt -c cookies.txt -X POST http://127.0.0.1:8000/api/auth/login/ -H "X-CSRFToken: <csrf token из cookies.txt>" -H "Referer: http://127.0.0.1:8000/api/auth/login/" -d "username=<username>&password=<password>" -i`
+3. `curl -X PATCH http://127.0.0.1:8000/api/posts/106/ -H "Content-Type: application/json" -H "Accept: application/json" -H "X-CSRFToken: <csrf token из cookies.txt>" -H "Cookie: csrftoken=<csrf token из cookies.txt>; sessionid=<session-id из cookies.txt>" -d "{\"tags\":[\"tag1\"]}"`
 Права:
 - Аноним - `GET` публичные ресурсы (посты, комменты, теги, профили, поиск).
 - Аутентифицированный - `POST`/`PUT`/`PATCH`/`DELETE` в рамках своих прав.
@@ -160,15 +172,18 @@ API использует сессионную аутентификацию (`Ses
 | PUT/PATCH | `/api/profiles/<id>/` | Только владелец | Изменить данные профиля |
 | DELETE | `/api/profiles/<id>/` | Только владелец | Удалить профиль |
 
-Пример: `GET /api/profiles/<id>/`
+Пример: 
+`GET /api/profiles/<id>/`
+`curl -s GET http://127.0.0.1:8000/api/posts/5/`
 ```json
 {
-    "id":3,
-    "user":13,
-    "phone_number":"dasasd",
-    "telegram":"asd",
-    "about_self":"asdasda111asdads",
-    "slug":"aaaaa"
+  "id": 3,
+  "user": "aaaaa",
+  "user_id": 13,
+  "phone_number": "dasasd",
+  "telegram": "asd",
+  "about_self": "asdasda111asdads",
+  "slug": "aaaaa"
 }
 ```
 #### Публикации
@@ -181,29 +196,40 @@ API использует сессионную аутентификацию (`Ses
 | PUT/PATCH | `/api/posts/<id>/` | Только автор | Изменить детали публикации |
 | DELETE | `/api/posts/<id>/` | Только автор | Удалить публикацию |
 
-Пример: `GET /api/posts/<id>/`
+Пример: 
+`GET /api/posts/<id>/`
+`curl -s GET http://127.0.0.1:8000/api/posts/5/`
 ```json
-{
-    "id": 5,
-    "title": "Тестовый пост 2",
-    "slug": "testovyj-post-2",
-    "text": "Текст",
-    "author": 3,
-    "tags": [],
-    "created_at": "2026-12-13T12:41:38.756322Z"
-}
+    {
+      "id": 109,
+      "title": "saa",
+      "slug": "saa",
+      "text": "asdasdasdaaa",
+      "author": "kitsune",
+      "author_id": 11,
+      "tags": [
+        "tag777"
+      ],
+      "created_at": "2026-12-21T11:18:56.379192Z"
+    }
+
 ```
+Пример:
 `PATCH /api/posts/<id>/`
+`curl -X PATCH http://127.0.0.1:8000/api/posts/106/ -H "Content-Type: application/json" -H "Accept: application/json" -H "X-CSRFToken: <csrf-token>" -H "Cookie: csrftoken=<csrf-token>; sessionid=<session-id>" -d "{\"tags\":[\"tag1\", \"tag2\"]}"`
 ```json
 {
-    "id": 106,
-    "title": "aaaaa",
-    "slug": "aaaaa",
-    "text": "aaaaaaaaaa",
-    "author": 13,
-    "tags": [
-        "tag1"
-    ],
+  "id": 106,
+  "title": "aaaaa",
+  "slug": "aaaaa",
+  "text": "aaaaaaaaaa",
+  "author": "aaaaa",
+  "author_id": 13,
+  "tags": [
+    "tag1",
+    "tag2"
+  ],
+  "created_at": "2026-12-17T11:09:17.191183Z"
 }
 ```
 #### Комментарии
@@ -216,14 +242,18 @@ API использует сессионную аутентификацию (`Ses
 | PUT/PATCH | `/api/comments/<id>/` | Только автор | Изменить детали комментария |
 | DELETE | `/api/comments/<id>/` | Только автор | Удалить комментарий |
 
-Пример: `GET /api/comments/<id>/`
+Пример: 
+`GET /api/comments/<id>/`
+`curl -s GET http://127.0.0.1:8000/api/comments/1/`
 ```json
 {
-    "id": 1,
-    "post": 104,
-    "author": 11,
-    "text": "asd",
-    "created_at": "2026-12-14T12:18:16.443724Z"
+  "id": 1,
+  "post": "asdasdads",
+  "post_id": 104,
+  "author": "kitsune",
+  "author_id": 11,
+  "text": "asd",
+  "created_at": "2026-12-14T12:18:16.443724Z"
 }
 ```
 #### Теги
@@ -235,23 +265,28 @@ API использует сессионную аутентификацию (`Ses
 | PUT/PATCH | `/api/tags/<id>/` | Администратор | Изменить детали тега |
 | DELETE | `/api/tags/<id>/` | Администратор | Удалить тег |
 
-Пример: `GET /api/tags/<id>/`
+Пример: 
+`GET /api/tags/<id>/`
+
 ```json
 {
-    "id": 1,
-    "name": "tag1",
-    "slug": "tag1",
-    "posts": [
-        103,
-        105
-    ]
+  "id": 1,
+  "name": "tag1",
+  "slug": "tag1",
+  "posts": [
+    "asdasd",
+    "aaaaa",
+    "aa",
+    "asdasdasd",
+    "testovyj-post-6"
+  ]
 }
 ```
 
 #### Поиск
 
-`GET /api/search/?title=aaaaa&author=aaaaa`
-
+`GET /api/search/?title=<title>&author=<author>&tag=<tag_name>&tag=...`
+`curl -s GET "http://127.0.0.1:8000/api/search/?author=kitsune&tag=tag777&title=s"`
 ```json
 {
     "count": 1,
@@ -276,12 +311,22 @@ API использует сессионную аутентификацию (`Ses
 | GET | `/api/votes/` | Аутентифицирован | Список своих голосов |
 | POST | `/api/votes/` | Аутентифицирован | Проголосовать/изменить/отменить голос |
 
-Пример: `POST /api/votes/`
+Пример: 
+`POST /api/votes/`
+`curl -X POST http://127.0.0.1:8000/api/votes/ -H "Content-Type: application/json" -H "Accept: application/json" -H "X-CSRFToken: <csrf-token>" -H "Cookie: csrftoken=<csrf-token>; sessionid=<session-id>" -d "{\"post\": \"saa\", \"value\": \"-1\" }"`
 ```json
 {
-    "post": "post-slug", 
-    "value": 1
+  "id": 14,
+  "user": "aaaaa",
+  "user_id": 13,
+  "post": "saa",
+  "post_id": 109,
+  "created_at": "2026-12-25T06:22:21.289996Z",
+  "value": -1
 }
+# при повторном вызове этой же команды пусто (удаляется значение)
+# ответ: POST /api/votes/ HTTP/1.1" 204 0
+
 ```
 ## Тестирование
 
@@ -331,15 +376,17 @@ API-тесты
 
 ## Планы по развитию
 
-- Docker-контейнеризация (Dockerfile + docker-compose)
-- Деплой на PythonAnywhere (SQLite)
-- JWT-аутентификация
+- [ ] Docker-контейнеризация (Dockerfile + docker-compose)
+- [x] Деплой на PythonAnywhere (SQLite)
+- [ ] JWT-аутентификация
 
 ## Контакты
 
 Автор - [@kitsune5630](https://github.com/kitsune5630) - kitsune5630@proton.me
 
 Ссылка на проект - https://github.com/kitsune5630/personalblog
+
+Демо сайта: https://lautren.pythonanywhere.com
 
 ## Лицензия
 
